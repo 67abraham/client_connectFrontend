@@ -1,6 +1,6 @@
 import { Route, Routes } from "react-router-dom"
 import { LandingPage } from "./pages/LandingPage"
-import { Login } from "./pages/Login"
+import LoginPage from "./pages/LoginPage"
 
 
 function App() {
@@ -11,7 +11,8 @@ function App() {
     <Routes>
       {/* public routing */}
       <Route path="/" element={<LandingPage/>}/>
-      <Route path="/login" element={<Login/>}/>
+      <Route path="/login" element={<LoginPage/>}/>
+      <Route path="/register" element={<LoginPage/>}/>
 
     </Routes>
       

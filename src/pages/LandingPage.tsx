@@ -30,7 +30,7 @@ export const LandingPage: React.FC = () => {
             </div>
             <div className="flex items-center gap-4">
               <button onClick={() => navigate('/login')} className="text-gray-300 hover:text-white font-medium px-3 py-2">Log In</button>
-              <button onClick={() => navigate('/login')} className="bg-primary hover:bg-primary-hover text-white px-5 py-2.5 rounded-md font-medium transition-all shadow-lg shadow-primary/20">Sign Up</button>
+              <button onClick={() => navigate('/register')} className="bg-primary hover:bg-primary-hover text-white px-5 py-2.5 rounded-md font-medium transition-all shadow-lg shadow-primary/20">Sign Up</button>
             </div>
           </div>
         </div>
