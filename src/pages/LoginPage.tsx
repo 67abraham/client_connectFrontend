@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { LoginData, RegisterData } from '../types/types';
+import axios from 'axios';
+import toast from 'react-hot-toast';
 
 const DEFAULT_LOGIN : LoginData = {
   email:"",
@@ -21,6 +23,9 @@ const LoginPage: React.FC = () => {
   const location = useLocation();
   const [login, setLogin] = useState<LoginData>(DEFAULT_LOGIN);
   const [register, setRegister] = useState<RegisterData>(DEFAULT_REGISTER);
+  const [msg, setMsg]= useState("")
+
+  const regex = "^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-.]+$"
   
   // Determine mode based on URL, default to login
   const [isLogin, setIsLogin] = useState(location.pathname !== '/register');
@@ -32,13 +37,83 @@ const LoginPage: React.FC = () => {
 
   const handleToggle = (loginMode: boolean) => {
     setIsLogin(loginMode);
+    setMsg("");
     navigate(loginMode ? '/login' : '/register');
+
   };
 
-  const handleSubmit = (e: React.SubmitEvent) => {
+  const validateData=()=>{
+    if(location.pathname === "/login"){
+      if(register.email && register.password){
+        if(regex.match(register.email)){
+          setLogin({...register, email:register.email, password:register.password})
+          setMsg("")
+          return true
+        }else{
+          setMsg("Invalid Email Address")
+        }
+      }else{
+        setMsg("All Field Required")
+      }
+
+    }else{
+      if(register.name && register.email && register.confirmPassword && register.password){
+        if(register.password === register.confirmPassword){
+          if(regex.match(register.email)){
+            setMsg("")
+            return true
+          }else{
+            setMsg("Invalid Email Address")
+          }
+        }else{
+          setMsg("Password not Match ❌")
+        }
+
+      }else{
+        setMsg("All Field is Required")
+      }
+    }
+
+  }
+
+  const handleSubmit = async(e: React.SubmitEvent) =>{
     e.preventDefault();
-    // Simulate auth flow
-    navigate('/app/dashboard');
+    try{
+      if(validateData()){
+      if(location.pathname === "/login"){
+        const result = await axios.post("", login);
+        if(result.data){
+          //save to sessionStorage
+          navigate('/app/dashboard')
+        }else{
+          toast.error("Login Credential Incorrect", {
+            position: "top-left"
+          })
+
+        }
+
+      }else{
+        const result = await axios.post("", register);
+        if(result.data){
+         sessionStorage.setItem('user', JSON.stringify(register))
+          navigate("/register/verified_account")
+          toast.success("Verify Account", {
+            position: "top-left"
+          })
+        
+        }else{
+          //
+        }
+      }
+      
+     }
+
+    }catch{
+      //
+
+    }
+    
+    ;
   };
 
   return (
@@ -88,6 +163,8 @@ const LoginPage: React.FC = () => {
           <p className="text-sm text-gray-500">
             {isLogin ? 'Enter your details to access your account.' : 'Join us to manage your projects efficiently.'}
           </p>
+
+          <p className='text-red-800 font-bold p-1 text-left text-sm mb-2'>{msg}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
