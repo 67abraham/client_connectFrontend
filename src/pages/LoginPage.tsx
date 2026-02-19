@@ -1,14 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import type { LoginData, RegisterData } from '../types/types';
+import type { RegisterData } from '../types/types';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 
-const DEFAULT_LOGIN : LoginData = {
-  email:"",
-  password: "",
-}
+
 
 const DEFAULT_REGISTER:  RegisterData={
   name: "",
@@ -21,16 +18,15 @@ const DEFAULT_REGISTER:  RegisterData={
 const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [login, setLogin] = useState<LoginData>(DEFAULT_LOGIN);
   const [register, setRegister] = useState<RegisterData>(DEFAULT_REGISTER);
   const [msg, setMsg]= useState("")
+  const [isClick, setIsClick] = useState(false)
+  const basedUrl = import.meta.env.VITE_BASE_USER_URL;
 
-  const regex = "^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-.]+$"
+  const regex = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/
   
-  // Determine mode based on URL, default to login
   const [isLogin, setIsLogin] = useState(location.pathname !== '/register');
 
-  // Sync state with URL changes
   useEffect(() => {
     setIsLogin(location.pathname !== '/register');
   }, [location.pathname]);
@@ -45,32 +41,36 @@ const LoginPage: React.FC = () => {
   const validateData=()=>{
     if(location.pathname === "/login"){
       if(register.email && register.password){
-        if(regex.match(register.email)){
-          setLogin({...register, email:register.email, password:register.password})
+        if(regex.test(register.email)){
           setMsg("")
           return true
         }else{
           setMsg("Invalid Email Address")
+          setIsClick(false)
         }
       }else{
         setMsg("All Field Required")
+        setIsClick(false)
       }
 
     }else{
       if(register.name && register.email && register.confirmPassword && register.password){
         if(register.password === register.confirmPassword){
-          if(regex.match(register.email)){
+          if(regex.test(register.email)){
             setMsg("")
             return true
           }else{
             setMsg("Invalid Email Address")
+            setIsClick(false)
           }
         }else{
           setMsg("Password not Match ❌")
+          setIsClick(false)
         }
 
       }else{
         setMsg("All Field is Required")
+        setIsClick(false)
       }
     }
 
@@ -78,43 +78,56 @@ const LoginPage: React.FC = () => {
 
   const handleSubmit = async(e: React.SubmitEvent) =>{
     e.preventDefault();
+     
     try{
       if(validateData()){
-      if(location.pathname === "/login"){
-        const result = await axios.post("", login);
-        if(result.data){
-          //save to sessionStorage
-          navigate('/app/dashboard')
-        }else{
-          toast.error("Login Credential Incorrect", {
-            position: "top-left"
-          })
-
+        const user ={
+          email: register.email,
+          password: register.password
         }
+        console.log(user)
+        if(location.pathname === "/login"){
+          const result = await axios.post(`${basedUrl}/login`, user);
+          if(result.data){
+            sessionStorage.setItem('user', JSON.stringify(result.data))
+            navigate('/app/dashboard')
+          }else{
+            setIsClick(false)
+            toast.error("Login Credential Incorrect", {
+              position: "top-left"
+            })
 
-      }else{
-        const result = await axios.post("", register);
-        if(result.data){
-         sessionStorage.setItem('user', JSON.stringify(register))
-          navigate("/register/verified_account")
-          toast.success("Verify Account", {
-            position: "top-left"
-          })
-        
+          }
+
         }else{
-          //
+          sessionStorage.setItem('user', JSON.stringify(register));
+          const result = await axios.post(`${basedUrl}/register`, register);
+          console.log("axios it reach here")
+          if(result.data){
+            navigate("/register/verified_account")
+            toast.success("Verify Account", {
+              position: "top-left"
+            })
+          
+          }else{
+          setIsClick(false)
+          }
         }
       }
-      
-     }
 
-    }catch{
-      //
+    }catch(err){
+      console.log("Server Error:", err)
+      setIsClick(false)
 
     }
     
     ;
   };
+
+  function handleClick(){
+    console.log("click is working")
+    setIsClick(true)
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
@@ -245,11 +258,12 @@ const LoginPage: React.FC = () => {
           </AnimatePresence>
 
           <motion.button 
+            onClick={handleClick}
             whileTap={{ scale: 0.98 }}
             type="submit" 
             className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3 rounded-lg shadow-lg shadow-green-500/30 transition-all mt-6"
           >
-            {isLogin ? 'Login' : 'Create Account'}
+            {isLogin ? isClick ? 'Please Wait...':'Login' : isClick ? 'Please Wait...':'Create Account'}
           </motion.button>
         </form>
 

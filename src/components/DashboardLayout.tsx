@@ -77,8 +77,6 @@ const DashboardLayout: React.FC = () => {
           <SidebarItem to="/app/dashboard" icon={LayoutDashboard} label="Dashboard" />
           <SidebarItem to="/app/projects" icon={Folder} label="Projects" />
           <SidebarItem to="/app/invoices/new" icon={FileText} label="Invoices" />
-          <SidebarItem to="/app/files" icon={Files} label="Files" />
-          <SidebarItem to="/app/clients" icon={Users} label="Clients" />
         </nav>
 
         <div className="px-4 py-6 border-t border-gray-800">

@@ -11,12 +11,15 @@ const DEFAULT_REGISTER:  RegisterData={
   password: "",
   confirmPassword: "",
 }
-
+//970049
 const VerifyAccount: React.FC = () => {
   const navigate = useNavigate();
   const [code, setCode] = useState('');
   const [userData, setUserData] = useState<RegisterData>(DEFAULT_REGISTER)
   const inputRef = useRef<HTMLInputElement>(null);
+  const [click, setClick] = useState(false)
+  const [resendClick, setResendClick]= useState(false)
+  const baseUrl=import.meta.env.VITE_BASE_USER_URL
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -40,10 +43,14 @@ const VerifyAccount: React.FC = () => {
 
   const handleSubmit = async(e: React.FormEvent) => {
     e.preventDefault();
+    setClick(true)
     try{
         if (code.length === 6) {
-          const result = await axios.post("", code);
+          const result = await axios.post(`${baseUrl}/verified_code?code=${code}`);
           if(result.data){
+            toast.success("Account Verified" , {
+                        position: "top-left"
+                      })
             navigate('/login');
           }else{
             toast.error("Code Incorrect" , {
@@ -54,9 +61,40 @@ const VerifyAccount: React.FC = () => {
         }
     }catch(err){
       console.log("Error:", err);
+      setClick(false)
     }
    
   };
+
+  const handleResendCode = async () =>{
+    setResendClick(true)
+    const getUserEmail = sessionStorage.getItem('user')
+    try{
+      if(getUserEmail){
+        const parse = JSON.parse(getUserEmail);
+        const result = await axios.post(`${baseUrl}/resend_code?email=${parse.email}`);
+        if(result.data){
+          toast.success("Code Send" , {
+                        position: "top-left"
+                      })
+        }
+        
+      }else{
+        toast.error("System Error, Try Again" , {
+                        position: "top-left"
+                      })
+
+      }
+
+    }catch(err){
+      setResendClick(false)
+      console.log("Error: ", err)
+
+      toast.error("Account Already Verified" , {
+                        position: "top-left"
+                      })
+    }
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
@@ -98,13 +136,13 @@ const VerifyAccount: React.FC = () => {
                 : 'bg-gray-200 text-gray-400 cursor-not-allowed shadow-none'
             }`}
           >
-            Verify Account
+            {click ? "Verifying...":"Verify Account"}
           </motion.button>
         </form>
 
         <div className="mt-8 text-center text-sm text-gray-500">
           <p>Didn't receive the code?</p>
-          <button className="font-semibold text-blue-600 hover:text-blue-700 mt-1 transition-colors">Resend Code</button>
+          <button onClick={handleResendCode} className="font-semibold text-blue-600 hover:text-blue-700 mt-1 transition-colors">{resendClick? "Please wait...":"Resend Code"}</button>
         </div>
         
         <div className="mt-6 text-center">

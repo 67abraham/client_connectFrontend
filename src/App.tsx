@@ -4,6 +4,7 @@ import LoginPage from "./pages/LoginPage"
 import DashboardHome from "./pages/Dashboard"
 import DashboardLayout from "./components/DashboardLayout";
 import VerifyAccount from "./pages/verifiedUserAccount";
+import ProjectsList from "./pages/ProjectList";
 
 
 function App() {
@@ -22,6 +23,7 @@ function App() {
       <Route path="/app" element={<DashboardLayout/>}>
         <Route index element={<Navigate to={"/app/dashboard"} replace/>}/>
         <Route path="dashboard" element={<DashboardHome/>}/>
+        <Route path="projects" element={<ProjectsList/>}/>
       
       </Route>
 

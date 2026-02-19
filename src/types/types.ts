@@ -10,6 +10,16 @@ export interface Project {
   progress?: number;
 }
 
+export interface ReProject{
+    projectId:string
+    projectName:string
+    status:string
+    description:string
+    dateCreated:string
+    client:[]
+
+}
+
 export interface Client {
   id: string;
   name: string;
