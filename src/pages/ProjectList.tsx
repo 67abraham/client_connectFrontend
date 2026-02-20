@@ -1,10 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Grid, List, Plus, MoreVertical, X } from 'lucide-react';
-import { type ReProject } from '../types/types';
+import { type CreProject, type ReProject } from '../types/types';
 import axios from 'axios';
+import toast from 'react-hot-toast';
+import { getUserPri } from '../types/UserPrincipal';
 
+const DEFAULT_CREATE_PROJECT:CreProject={
+  projectName: "",
+  description:"",
+  dueDate: "",
+  budget: "",
 
+}
 const ProjectCard = ({ id, name, client, status, updated, tagColor, onClick }: any) => (
   <div key={id} onClick={onClick} className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-all cursor-pointer group">
     <div className="flex justify-between items-start mb-4">
@@ -26,7 +34,53 @@ const ProjectCard = ({ id, name, client, status, updated, tagColor, onClick }: a
 );
 
 const CreateProjectModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
+    const [createPj, setCreatePj]= useState<CreProject>(DEFAULT_CREATE_PROJECT);
+    const navigate = useNavigate();
+    const [msg, setMsg] = useState("");
+    const[loading, setLoading]= useState(false)
   if (!isOpen) return null;
+
+  function validateProjectData(){
+    if(createPj.budget&& createPj.projectName&&createPj.description&&createPj.dueDate){
+        setMsg("")
+        return true;
+    }else{
+        setMsg("All Field Required")
+        setLoading(false)
+        return false
+    }
+  }
+
+  const crePj = async()=>{
+    setLoading(true)
+    try{
+        const getUser = getUserPri()
+         if (getUser?.token) {
+           if(validateProjectData()){
+               const result = await axios.post("", createPj, 
+                   {headers:{
+                       Authorization : "Bearer "+getUser.token,
+                       "Content-Type": "application/json"
+                   }}
+               )
+               if(result.data){
+                navigate(`/app/project_detail/${result.data.projectId}`)
+               }
+           }
+           
+         }else{
+           navigate("/login")
+           toast.error("Session Expired",{position:"top-left"})
+        }
+
+    }catch(err){
+        console.log("Error:", err)
+        navigate("/login")
+        toast.error("Session Expired",{position:"top-left"})
+    }
+    
+  }
+
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
@@ -36,25 +90,48 @@ const CreateProjectModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () 
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X size={24} /></button>
         </div>
         <div className="p-6 space-y-5">
+            <h2 className='text-red-600 mb-1'>{msg}</h2>
            <div>
              <label className="block text-sm font-medium text-gray-700 mb-1">Project Name</label>
-             <input type="text" placeholder="e.g., Q3 Marketing Campaign Website" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all" />
+             <input type="text" 
+             placeholder="e.g., Q3 Marketing Campaign Website" 
+             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+             value={createPj?.projectName}
+             onChange={(e)=> setCreatePj({...createPj, projectName: e.target.value})}
+             />
            </div>
            <div>
-             <label className="block text-sm font-medium text-gray-700 mb-1">Client</label>
-             <div className="relative">
-                <Search className="absolute left-3 top-2.5 text-gray-400" size={18} />
-                <input type="text" placeholder="Search client by name or email" className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all" />
-             </div>
+             <label className="block text-sm font-medium text-gray-700 mb-1">Project Budget</label>
+             <input type="number" 
+             placeholder="e.g., Q3 Marketing Campaign Website" 
+             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+             value={createPj?.budget}
+             onChange={(e)=> setCreatePj({...createPj, budget: e.target.value})}
+             />
            </div>
+
+           <div>
+             <label className="block text-sm font-medium text-gray-700 mb-1">Project Due Date</label>
+             <input type="date" 
+             placeholder="e.g., Q3 Marketing Campaign Website" 
+             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+             value={createPj?.dueDate}
+             onChange={(e)=> setCreatePj({...createPj, dueDate: e.target.value})}
+             />
+           </div>
+         
            <div>
              <label className="block text-sm font-medium text-gray-700 mb-1">Project Description</label>
-             <textarea rows={4} placeholder="Provide a brief summary of the project goals and deliverables..." className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all resize-none"></textarea>
+             <textarea rows={4} placeholder="Provide a brief summary of the project goals and deliverables..." 
+             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all resize-none"
+             value={createPj.description}
+             onChange={(e)=> setCreatePj({...createPj, description:e.target.value})}
+             ></textarea>
            </div>
         </div>
         <div className="px-6 py-4 bg-gray-50 flex justify-end gap-3">
           <button onClick={onClose} className="px-4 py-2 text-gray-700 font-medium hover:bg-gray-200 rounded-lg transition-colors">Cancel</button>
-          <button onClick={onClose} className="px-4 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary-hover transition-colors shadow-sm">Create Project</button>
+          <button onClick={crePj} className="px-4 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary-hover transition-colors shadow-sm">{loading ? "Project Creating..":"Create Project"}</button>
         </div>
       </div>
     </div>
@@ -67,6 +144,7 @@ const ProjectsList: React.FC = () => {
 
   const [getProject, setGetProject]=useState<ReProject[]>([])
   const [msg, setMsg] = useState("");
+  const [search, setSearch]= useState("");
 
   const baseUrl = import.meta.env.VITE_BASE_PROJECT_URL
 
@@ -74,7 +152,7 @@ const ProjectsList: React.FC = () => {
     setMsg("Loading Project, Please Wait..")
 
     try{
-        const result = await axios.get<ReProject[]>(`${baseUrl}/get_all_project`,
+        const result = await axios.get<ReProject[]>(`${baseUrl}/all_project`,
             {
                 headers:{
                     Authorization: "Bearer "+token,
@@ -91,17 +169,47 @@ const ProjectsList: React.FC = () => {
         sessionStorage.removeItem('user')
         console.log("Error:", err)
         navigate("/login")
+        toast.error("Session Expired",{position:"top-left"})
 
+    }
+  }
+
+  const searchItem=async()=>{
+    try{
+        const getToken = getUserPri()
+        if(search && getToken?.token){
+            const result = await axios.get<ReProject[]>(`${baseUrl}/get_search?data=${search}`,
+            {
+                headers:{
+                    Authorization: "Bearer "+getToken.token,
+                    "Content-Type": "application/json"
+            }})
+            if(result.data.length>0){
+                setGetProject(result.data)
+                setMsg("")
+            }else{
+                setMsg("No Project Found")
+            }
+        }else{
+            toast.error("search empty",{
+                position: "top-center"
+            })
+        }
+    }catch(err){
+        sessionStorage.removeItem("user")
+        console.log("Error:", err)
+        navigate("/login")
     }
 
   }
-
-
+ 
    useEffect(() => {
-      const getUser = sessionStorage.getItem("user");
-      if (getUser) {
-        const parse = JSON.parse(getUser).token
-        userProj(parse);
+      const getUser = getUserPri();
+      if (getUser?.token) {
+        userProj(getUser.token);
+      }else{
+        sessionStorage.removeItem('user')
+        navigate("/login")
       }
       console.log("i was here")
     }, []);
@@ -124,6 +232,9 @@ const ProjectsList: React.FC = () => {
           <Search className="absolute left-3 top-3 text-gray-400" size={20} />
           <input 
             type="text" 
+            value={search}
+            onChange={(e)=> setSearch(e.target.value)}
+            onClick={()=>searchItem}
             placeholder="Search projects..." 
             className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none" 
           />
@@ -155,7 +266,7 @@ const ProjectsList: React.FC = () => {
              name={p.projectName}
              status={p.status}
              tagColor={p.status}
-             client={p.client[0]}
+             client={p.client[0].name}
              updated={p.dateCreated}
              onClick={() => navigate(`/app/projects/${p.projectId}`)}
           />

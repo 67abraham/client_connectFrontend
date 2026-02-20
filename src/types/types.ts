@@ -1,13 +1,8 @@
-export interface Project {
-  id: string;
-  name: string;
-  client: string;
-  status: 'Active' | 'Pending' | 'Completed';
-  updatedAt: string;
-  startDate?: string;
+export interface CreProject {
+  projectName: string;
+  description:string,
   dueDate?: string;
   budget?: string;
-  progress?: number;
 }
 
 export interface ReProject{
@@ -16,16 +11,17 @@ export interface ReProject{
     status:string
     description:string
     dateCreated:string
-    client:[]
+    client:Client[]
 
 }
 
+
+
 export interface Client {
-  id: string;
+  clientId: string;
   name: string;
   email: string;
-  avatar?: string;
-  company?: string;
+  contact_info: string;
 }
 
 export interface Activity {
@@ -62,4 +58,11 @@ export interface RegisterData {
   email: string;
   password: string;
   confirmPassword: string;
+}
+
+export interface UserPrincipal{
+  token:string,
+  name:string,
+  email:string,
+  role:string
 }
