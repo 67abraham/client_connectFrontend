@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Mail, Upload, Lock, Unlock, Download, Trash2, FileText, Image, Folder } from 'lucide-react';
 
@@ -35,6 +35,15 @@ const FileRow = ({ icon: Icon, name, size, locked }: any) => (
 
 const ProjectDetails: React.FC = () => {
   const { id } = useParams();
+
+  const getSignalProject= async()=>{
+    console.log("This is the Project ID:", id)
+  }
+
+
+  useEffect(()=>{
+    getSignalProject()
+  })
 
   return (
     <div className="max-w-7xl mx-auto pb-10">
