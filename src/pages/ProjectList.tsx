@@ -75,7 +75,8 @@ const CreateProjectModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () 
 
     }catch(err){
         console.log("Error:", err)
-        navigate("/login")
+        // navigate("/login")
+        //sessionStorage.removeItem('user')
         toast.error("Session Expired",{position:"top-left"})
     }
     
@@ -166,9 +167,9 @@ const ProjectsList: React.FC = () => {
             setMsg("No Project Found")
         }
     }catch(err){
-        sessionStorage.removeItem('user')
+        // sessionStorage.removeItem('user')
         console.log("Error:", err)
-        navigate("/login")
+        // navigate("/login")
         toast.error("Session Expired",{position:"top-left"})
 
     }
@@ -196,9 +197,9 @@ const ProjectsList: React.FC = () => {
             })
         }
     }catch(err){
-        sessionStorage.removeItem("user")
+        // sessionStorage.removeItem("user")
         console.log("Error:", err)
-        navigate("/login")
+        // navigate("/login")
     }
 
   }
@@ -208,8 +209,8 @@ const ProjectsList: React.FC = () => {
       if (getUser?.token) {
         userProj(getUser.token);
       }else{
-        sessionStorage.removeItem('user')
-        navigate("/login")
+        // sessionStorage.removeItem('user')
+        // navigate("/login")
       }
       console.log("i was here")
     }, []);
