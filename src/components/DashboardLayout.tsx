@@ -4,8 +4,6 @@ import {
   LayoutDashboard, 
   Folder, 
   FileText, 
-  Files, 
-  Users, 
   Settings, 
   HelpCircle, 
   LogOut, 
@@ -34,7 +32,6 @@ const DashboardLayout: React.FC = () => {
   const navigate = useNavigate();
   const [user, setUser]=useState({token:'', email:'', name:'', role:''});
 
-
   useEffect(()=>{
     try{
       const getToken = sessionStorage.getItem("user")
@@ -53,7 +50,7 @@ const DashboardLayout: React.FC = () => {
 
     }
     
-  })
+  },[])
 
  
 

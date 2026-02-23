@@ -14,12 +14,10 @@ function App() {
   return (
     <>
     <Routes>
-      {/* public routing */}
       <Route path="/" element={<LandingPage/>}/>
       <Route path="/login" element={<LoginPage/>}/>
       <Route path="/register" element={<LoginPage/>}/>
       <Route path="/register/verified_account" element={<VerifyAccount/>}/>
-
 
       <Route path="/app" element={<DashboardLayout/>}>
         <Route index element={<Navigate to={"/app/dashboard"} replace/>}/>

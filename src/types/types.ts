@@ -3,8 +3,8 @@
 export interface CreProject {
   projectName: string;
   description:string,
-  dueDate?: string;
-  budget?: string;
+  dueDate: string;
+  budget: string;
 }
 
 export interface ReProject{
@@ -76,8 +76,8 @@ export interface SingleProject{
     status:string
     description:string
     dateCreated:string
-    dueDate?: string;
-     budget?: string;
+    dueDate: string;
+     budget: string;
     client:Client[]
     files:Files[]
 

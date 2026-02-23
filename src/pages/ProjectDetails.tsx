@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Upload, Download, Trash2, FileText, Image, Folder, Plus } from 'lucide-react';
-import { Client, type SingleProject, type UserPrincipal } from '../types/types';
+import { Upload, Download, Trash2, FileText, Image, Folder, Plus, X } from 'lucide-react';
+import { type Client, type SingleProject } from '../types/types';
 import axios from 'axios';
 import { getUserPri } from '../types/UserPrincipal';
 import toast from 'react-hot-toast';
@@ -45,7 +45,7 @@ const DEFAULT_CLIENT ={
   contact_info:'',
 
 }
-const CreateProjectModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
+const CreateProjectModal = ({ isOpen, onClose}: { isOpen: boolean; onClose: () => void }) => {
     const navigate = useNavigate();
     const [msg, setMsg] = useState("");
     const [client, setClient]= useState<Client>(DEFAULT_CLIENT)
@@ -53,6 +53,9 @@ const CreateProjectModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () 
     const baseUrl = import.meta.env.VITE_BASE_CLIENT_URL;
 
   if (!isOpen) return null;
+
+   
+  
 
   function validateProjectData(){
     if(client.name&& client.email&&client.contact_info){
@@ -67,23 +70,30 @@ const CreateProjectModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () 
 
   const creClient = async()=>{
     setLoading(true)
+    const id= sessionStorage.getItem('projectId')
+  
     try{
         const getUser = getUserPri()
          if (getUser?.token) {
+           
            if(validateProjectData()){
-               const result = await axios.post(`${baseUrl}/create_client`, client, 
+            
+               const result = await axios.post(`${baseUrl}/create_client?prod_id=${id}`, client, 
                    {headers:{
                        Authorization : "Bearer "+getUser.token,
                        "Content-Type": "application/json"
                    }}
                )
+
                if(result.data){
-                navigate(`/app/project_detail/${result.data.projectId}`)
+                setLoading(false)
+                navigate(`/app/projects/${id}`)
                }
            }
            
          }else{
-           navigate("/login")
+          //  navigate("/login")
+           //sessionStorage.removeItem('user')
            toast.error("Session Expired",{position:"top-left"})
         }
 
@@ -91,10 +101,12 @@ const CreateProjectModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () 
         console.log("Error:", err)
         // navigate("/login")
         //sessionStorage.removeItem('user')
+        setLoading(false)
         toast.error("Session Expired",{position:"top-left"})
     }
     
   }
+
 
 
   return (
@@ -134,6 +146,8 @@ const CreateProjectModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () 
              onChange={(e)=> setClient({...client, contact_info: e.target.value})}
              />
            </div>
+
+
          
         </div>
         <div className="px-6 py-4 bg-gray-50 flex justify-end gap-3">
@@ -153,39 +167,85 @@ const ProjectDetails: React.FC = () => {
   const { id } = useParams();
    const [isModalOpen, setIsModalOpen] = useState(false);
   const baseUrl = import.meta.env.VITE_BASE_PROJECT_URL;
+  const baseUrlClient = import.meta.env.VITE_BASE_CLIENT_URL;
   const [project, setProject]= useState<SingleProject>()
+  const [disableBtn, setDisableBtn]= useState(false)
+
+  const navigate = useNavigate()
+
+  sessionStorage.setItem("projectId", `${id}`);
 
 
   const getSignalProject= async()=>{
-    console.log("This is the Project ID:", id)
     const userToken = getUserPri()
     try{
       if(userToken?.token){
-        const result = await axios.get<SingleProject>(`${baseUrl}/get_project?prod_id=${id}`, {headers:{
+        const result = await axios.get<SingleProject>(`${baseUrl}/get_project?pro_id=${id}`, {headers:{
                        Authorization : "Bearer "+userToken.token,
                        "Content-Type": "application/json"
                    }})
 
         if(result.data){
           setProject(result.data);
+          console.log(result.data.client.length)
+        }
+        if(result.data.client.length === 2){
+            setDisableBtn(true)
+        }else{
+          setDisableBtn(false)
         }
       }else{
         sessionStorage.removeItem('user')
+        navigate("/login")
         toast.error("Session Expire", {position:"top-left"})
       }
   }catch(err){
     console.log("Error:", err)
+    sessionStorage.removeItem('user')
+        navigate("/login")
+        toast.error("Session Expire", {position:"top-left"})
   }
 
   }
 
-  // add client
+  const deleteClient= async(id:string)=>{
+    const userToken = getUserPri()
+    try{
+      if(userToken?.token){
+        const result = await axios.delete(`${baseUrlClient}/remove_client?client_id=${id}`, {headers:{
+          Authorization : "Bearer "+userToken.token,
+          "Content-Type" : "application.json"
+        }})
+
+        if(result.data){
+          toast.success("Delete Success", {position:"top-left"})
+          // window.location.reload()
+          
+        }
+
+      }else{
+        sessionStorage.removeItem('user')
+        navigate("/login")
+        toast.error("Session Expire", {position:"top-left"})
+      }
+    }catch(err){
+      console.log("Error:", err)
+    sessionStorage.removeItem('user')
+        navigate("/login")
+        toast.error("Session Expire", {position:"top-left"})
+
+    }
+
+
+    //
+  }
+
 
 
 
   useEffect(()=>{
     getSignalProject()
-  })
+  },[])
 
   return (
     <div className="max-w-7xl mx-auto pb-10">
@@ -220,17 +280,18 @@ const ProjectDetails: React.FC = () => {
              <div className="block items-center gap-4 mb-6">
                     {project?.client ? project.client.map(eachClient => (
                         <div key={eachClient.clientId} className='flex justify-between w-full border-b border-gray-400 my-2'>
-                        <div>
-                            <h3 className=" block font-bold text-lg text-gray-900">{eachClient.name}</h3>
-                            <p className="text-gray-500">{eachClient.email}</p>
-                        </div>
-                        <button>Delete</button> <br />
-                    </div> 
+                          <div>
+                              <h3 className=" block font-bold text-lg text-gray-900">{eachClient.name}</h3>
+                              <p className="text-gray-500">{eachClient.email}</p>
+                          </div>
+                          <button onClick={()=> deleteClient(eachClient.clientId)}>Delete</button> <br />
+                        </div> 
                     )) 
                       :"No Client Created"
                     }
+                    
              </div>
-             <button onClick={()=> setIsModalOpen(true)} className="w-full py-2.5 bg-green-500 text-white rounded-lg font-medium hover:bg-green-600 transition-colors flex items-center justify-center gap-2">
+             <button disabled={disableBtn} onClick={()=> setIsModalOpen(true)} className="w-full py-2.5 bg-green-500 text-white rounded-lg font-medium hover:bg-green-600 transition-colors flex items-center justify-center gap-2" style={disableBtn ? {backgroundColor:"gray", cursor:"not-allowed"}:{backgroundColor:"green"}}>
                <Plus size={18} /> Add Client
              </button>
           </div>
@@ -301,7 +362,7 @@ const ProjectDetails: React.FC = () => {
           </div>
         </div>
       </div>
-      <CreateProjectModal isOpen={isModalOpen} onClose={()=> setIsModalOpen(false)}
+      <CreateProjectModal isOpen={isModalOpen} onClose={()=> setIsModalOpen(false)}/>
     </div>
   );
 };

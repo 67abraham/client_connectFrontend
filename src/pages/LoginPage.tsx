@@ -78,48 +78,64 @@ const LoginPage: React.FC = () => {
 
   const handleSubmit = async(e: React.SubmitEvent) =>{
     e.preventDefault();
-     
-    try{
       if(validateData()){
         const user ={
           email: register.email,
           password: register.password
         }
-        console.log(user)
+        
         if(location.pathname === "/login"){
-          const result = await axios.post(`${basedUrl}/login`, user);
-          if(result.data){
-            sessionStorage.setItem('user', JSON.stringify(result.data))
-            navigate('/app/dashboard')
-          }else{
+          try{
+            const result = await axios.post(`${basedUrl}/login`, user);
+            if(result.data){
+              sessionStorage.setItem('user', JSON.stringify(result.data))
+              navigate('/app/dashboard')
+            }else{
+              console.log(result.status)
+              setIsClick(false)
+              toast.error("Login Credential Incorrect", {
+                position: "top-left"
+              })
+
+            }
+
+          }catch(err){
+            console.log("Server Error:", err)
             setIsClick(false)
             toast.error("Login Credential Incorrect", {
-              position: "top-left"
-            })
-
+                position: "top-left"
+              })
           }
+          
 
         }else{
-          sessionStorage.setItem('user', JSON.stringify(register));
-          const result = await axios.post(`${basedUrl}/register`, register);
-          console.log("axios it reach here")
-          if(result.data){
-            navigate("/register/verified_account")
-            toast.success("Verify Account", {
-              position: "top-left"
-            })
-          
-          }else{
-          setIsClick(false)
+
+          try{
+            sessionStorage.setItem('user', JSON.stringify(register));
+            const result = await axios.post(`${basedUrl}/register`, register);
+            console.log("axios it reach here")
+            if(result.data){
+              navigate("/register/verified_account")
+              toast.success("Verify Account", {
+                position: "top-left"
+              })
+            
+            }else{
+              setIsClick(false)
+            }
+
+          }catch(err){
+            console.log("Server Error:", err)
+            toast.error("Account Already Exist", {
+                position: "top-left"
+              })
+            setIsClick(false)
+
           }
+          
         }
       }
 
-    }catch(err){
-      console.log("Server Error:", err)
-      setIsClick(false)
-
-    }
     
     ;
   };

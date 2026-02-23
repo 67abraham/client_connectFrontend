@@ -14,12 +14,12 @@ const DEFAULT_CREATE_PROJECT:CreProject={
 
 }
 
-const ProjectCard = ({ projectId, projectName, client, status, dateCreated, onClick }: any) => (
+const ProjectCard = ({ projectId, projectName, description, status, dateCreated, onClick }: any) => (
   <div key={projectId} onClick={onClick} className="bg-white p-6 items-start rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-all cursor-pointer group">
     <div className="flex justify-between items-start mb-4">
       <div>
         <h3 className="font-bold text-gray-900 text-lg group-hover:text-primary transition-colors">{projectName}</h3>
-        <p className="text-gray-500 text-sm">{client[0] || "No Client Created"}</p>
+        <p className="text-gray-500 text-sm">{description}</p>
       </div>
       <button className="text-gray-400 hover:text-gray-600">
         <MoreVertical size={20} />
@@ -67,7 +67,7 @@ const CreateProjectModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () 
                    }}
                )
                if(result.data){
-                navigate(`/app/project_detail/${result.data.projectId}`)
+                navigate(`/app/projects/${result.data.projectId}`)
                }
            }
            
