@@ -78,8 +78,8 @@ const CreateProjectModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () 
 
     }catch(err){
         console.log("Error:", err)
-        // navigate("/login")
-        //sessionStorage.removeItem('user')
+        navigate("/login")
+        sessionStorage.removeItem('user')
         toast.error("Session Expired",{position:"top-left"})
     }
     

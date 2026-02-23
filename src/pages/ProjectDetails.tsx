@@ -77,7 +77,6 @@ const CreateProjectModal = ({ isOpen, onClose}: { isOpen: boolean; onClose: () =
          if (getUser?.token) {
            
            if(validateProjectData()){
-            
                const result = await axios.post(`${baseUrl}/create_client?prod_id=${id}`, client, 
                    {headers:{
                        Authorization : "Bearer "+getUser.token,
@@ -92,15 +91,15 @@ const CreateProjectModal = ({ isOpen, onClose}: { isOpen: boolean; onClose: () =
            }
            
          }else{
-          //  navigate("/login")
-           //sessionStorage.removeItem('user')
+           navigate("/login")
+           sessionStorage.removeItem('user')
            toast.error("Session Expired",{position:"top-left"})
         }
 
     }catch(err){
         console.log("Error:", err)
-        // navigate("/login")
-        //sessionStorage.removeItem('user')
+        navigate("/login")
+        sessionStorage.removeItem('user')
         setLoading(false)
         toast.error("Session Expired",{position:"top-left"})
     }
