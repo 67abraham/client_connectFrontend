@@ -25,7 +25,7 @@ function App() {
         <Route index element={<Navigate to={"/app/dashboard"} replace/>}/>
         <Route path="dashboard" element={<DashboardHome/>}/>
         <Route path="projects" element={<ProjectsList/>}/>
-        <Route path="project_detail/:id" element={<ProjectDetails/>}/>
+        <Route path="projects/:id" element={<ProjectDetails/>}/>
       
       </Route>
 

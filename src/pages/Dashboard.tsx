@@ -70,18 +70,18 @@ const DashboardHome: React.FC = () => {
 
   function getRandomColor() {
     const niceColors = [
-      "bg-indigo-500",
-      "bg-blue-500",
-      "bg-sky-500",
-      "bg-emerald-500",
-      "bg-teal-500",
-      "bg-cyan-500",
-      "bg-violet-500",
-      "bg-purple-500",
-      "bg-pink-500",
-      "bg-rose-500",
-      "bg-amber-500",
-      "bg-orange-500",
+      "bg-indigo-200",
+      "bg-blue-200",
+      "bg-sky-200",
+      "bg-emerald-200",
+      "bg-teal-200",
+      "bg-cyan-200",
+      "bg-violet-200",
+      "bg-purple-200",
+      "bg-pink-200",
+      "bg-rose-200",
+      "bg-amber-200",
+      "bg-orange-200",
     ];
 
     return niceColors[Math.floor(Math.random() * niceColors.length)];
@@ -91,7 +91,7 @@ const DashboardHome: React.FC = () => {
     const getUser = sessionStorage.getItem("user");
     if (getUser) {
       const parse = JSON.parse(getUser);
-      const getFirstName = parse.name.trim().split(" ")[0];
+      const getFirstName = parse.name.split(" ")[0];
       setUserName(getFirstName);
       getRecentProject(parse.token);
     }

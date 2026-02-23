@@ -1,3 +1,5 @@
+
+
 export interface CreProject {
   projectName: string;
   description:string,
@@ -39,12 +41,13 @@ export interface InvoiceItem {
   price: number;
 }
 
-export interface FileItem {
-  id: string;
-  name: string;
-  size: string;
-  type: string;
-  status: 'Unlocked' | 'Locked';
+
+export interface Files {
+  fileId: string;
+  fileName: string;
+  upload_link: string;
+  dateCreated: string;
+  is_watermarked: boolean
 }
 
 
@@ -65,4 +68,17 @@ export interface UserPrincipal{
   name:string,
   email:string,
   role:string
+}
+
+export interface SingleProject{
+   projectId:string
+    projectName:string
+    status:string
+    description:string
+    dateCreated:string
+    dueDate?: string;
+     budget?: string;
+    client:Client[]
+    files:Files[]
+
 }

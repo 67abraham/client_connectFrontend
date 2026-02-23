@@ -13,22 +13,23 @@ const DEFAULT_CREATE_PROJECT:CreProject={
   budget: "",
 
 }
-const ProjectCard = ({ id, name, client, status, updated, tagColor, onClick }: any) => (
-  <div key={id} onClick={onClick} className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-all cursor-pointer group">
+
+const ProjectCard = ({ projectId, projectName, client, status, dateCreated, onClick }: any) => (
+  <div key={projectId} onClick={onClick} className="bg-white p-6 items-start rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-all cursor-pointer group">
     <div className="flex justify-between items-start mb-4">
       <div>
-        <h3 className="font-bold text-gray-900 text-lg group-hover:text-primary transition-colors">{name}</h3>
-        <p className="text-gray-500 text-sm">{client}</p>
+        <h3 className="font-bold text-gray-900 text-lg group-hover:text-primary transition-colors">{projectName}</h3>
+        <p className="text-gray-500 text-sm">{client[0] || "No Client Created"}</p>
       </div>
       <button className="text-gray-400 hover:text-gray-600">
         <MoreVertical size={20} />
       </button>
     </div>
     <div className="flex items-center justify-between mt-6">
-      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${tagColor === 'Complete'? "bg-green-100 text-green-700":"bg-yellow-100 text-yellow-700"}`}>
+      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${status === 'Complete'? "bg-green-100 text-green-700":"bg-yellow-100 text-yellow-700"}`}>
         {status}
       </span>
-      <span className="text-xs text-gray-400">{updated}</span>
+      <span className="text-xs text-gray-400">{dateCreated}</span>
     </div>
   </div>
 );
@@ -38,6 +39,8 @@ const CreateProjectModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () 
     const navigate = useNavigate();
     const [msg, setMsg] = useState("");
     const[loading, setLoading]= useState(false)
+    const baseUrl = import.meta.env.VITE_BASE_PROJECT_URL;
+
   if (!isOpen) return null;
 
   function validateProjectData(){
@@ -57,7 +60,7 @@ const CreateProjectModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () 
         const getUser = getUserPri()
          if (getUser?.token) {
            if(validateProjectData()){
-               const result = await axios.post("", createPj, 
+               const result = await axios.post(`${baseUrl}/create_project`, createPj, 
                    {headers:{
                        Authorization : "Bearer "+getUser.token,
                        "Content-Type": "application/json"
@@ -104,7 +107,7 @@ const CreateProjectModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () 
            <div>
              <label className="block text-sm font-medium text-gray-700 mb-1">Project Budget</label>
              <input type="number" 
-             placeholder="e.g., Q3 Marketing Campaign Website" 
+             placeholder="e.g., 100 -100K" 
              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
              value={createPj?.budget}
              onChange={(e)=> setCreatePj({...createPj, budget: e.target.value})}
@@ -114,7 +117,7 @@ const CreateProjectModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () 
            <div>
              <label className="block text-sm font-medium text-gray-700 mb-1">Project Due Date</label>
              <input type="date" 
-             placeholder="e.g., Q3 Marketing Campaign Website" 
+             placeholder="e.g., Full Date" 
              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
              value={createPj?.dueDate}
              onChange={(e)=> setCreatePj({...createPj, dueDate: e.target.value})}
@@ -153,7 +156,7 @@ const ProjectsList: React.FC = () => {
     setMsg("Loading Project, Please Wait..")
 
     try{
-        const result = await axios.get<ReProject[]>(`${baseUrl}/all_project`,
+        const result = await axios.get<ReProject[]>(`${baseUrl}/all_projects`,
             {
                 headers:{
                     Authorization: "Bearer "+token,
@@ -170,6 +173,7 @@ const ProjectsList: React.FC = () => {
         // sessionStorage.removeItem('user')
         console.log("Error:", err)
         // navigate("/login")
+        setMsg("Error Loading")
         toast.error("Session Expired",{position:"top-left"})
 
     }
@@ -259,16 +263,12 @@ const ProjectsList: React.FC = () => {
       </div>
 
       {/* Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {<h2>{msg}</h2>}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {getProject.map(p => (
           <ProjectCard 
              key={p.projectId}
-             name={p.projectName}
-             status={p.status}
-             tagColor={p.status}
-             client={p.client[0].name}
-             updated={p.dateCreated}
+             {...p}
              onClick={() => navigate(`/app/projects/${p.projectId}`)}
           />
         ))}

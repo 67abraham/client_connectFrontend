@@ -1,6 +1,10 @@
-import React, { useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { Mail, Upload, Lock, Unlock, Download, Trash2, FileText, Image, Folder } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { Upload, Download, Trash2, FileText, Image, Folder, Plus } from 'lucide-react';
+import { Client, type SingleProject, type UserPrincipal } from '../types/types';
+import axios from 'axios';
+import { getUserPri } from '../types/UserPrincipal';
+import toast from 'react-hot-toast';
 
 const FileRow = ({ icon: Icon, name, size, locked }: any) => (
   <div className="flex items-center justify-between p-4 bg-white border border-gray-100 rounded-lg hover:shadow-sm transition-shadow group">
@@ -33,12 +37,150 @@ const FileRow = ({ icon: Icon, name, size, locked }: any) => (
   </div>
 );
 
+//model
+const DEFAULT_CLIENT ={
+  clientId:"",
+  name:"",
+  email:"",
+  contact_info:'',
+
+}
+const CreateProjectModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
+    const navigate = useNavigate();
+    const [msg, setMsg] = useState("");
+    const [client, setClient]= useState<Client>(DEFAULT_CLIENT)
+    const[loading, setLoading]= useState(false)
+    const baseUrl = import.meta.env.VITE_BASE_CLIENT_URL;
+
+  if (!isOpen) return null;
+
+  function validateProjectData(){
+    if(client.name&& client.email&&client.contact_info){
+        setMsg("")
+        return true;
+    }else{
+        setMsg("All Field Required")
+        setLoading(false)
+        return false
+    }
+  }
+
+  const creClient = async()=>{
+    setLoading(true)
+    try{
+        const getUser = getUserPri()
+         if (getUser?.token) {
+           if(validateProjectData()){
+               const result = await axios.post(`${baseUrl}/create_client`, client, 
+                   {headers:{
+                       Authorization : "Bearer "+getUser.token,
+                       "Content-Type": "application/json"
+                   }}
+               )
+               if(result.data){
+                navigate(`/app/project_detail/${result.data.projectId}`)
+               }
+           }
+           
+         }else{
+           navigate("/login")
+           toast.error("Session Expired",{position:"top-left"})
+        }
+
+    }catch(err){
+        console.log("Error:", err)
+        // navigate("/login")
+        //sessionStorage.removeItem('user')
+        toast.error("Session Expired",{position:"top-left"})
+    }
+    
+  }
+
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+      <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden animate-fade-in-up">
+        <div className="px-6 py-5 border-b border-gray-100 flex justify-between items-center">
+          <h2 className="text-xl font-bold text-gray-900">Create New Project</h2>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X size={24} /></button>
+        </div>
+        <div className="p-6 space-y-5">
+            <h2 className='text-red-600 mb-1'>{msg}</h2>
+           <div>
+             <label className="block text-sm font-medium text-gray-700 mb-1">Client Name</label>
+             <input type="text" 
+             placeholder="e.g., Abraham Doe" 
+             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+             value={client.name}
+             onChange={(e)=> setClient({...client, name: e.target.value})}
+             />
+           </div>
+           <div>
+             <label className="block text-sm font-medium text-gray-700 mb-1">Client Email</label>
+             <input type="email" 
+             placeholder="e.g., example@gmail.com" 
+             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+             value={client.email}
+             onChange={(e)=> setClient({...client, email: e.target.value})}
+             />
+           </div>
+
+           <div>
+             <label className="block text-sm font-medium text-gray-700 mb-1">Client Contact Info:</label>
+             <input type="number" 
+             placeholder="e.g., Q3 Marketing Campaign Website" 
+             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+             value={client.contact_info}
+             onChange={(e)=> setClient({...client, contact_info: e.target.value})}
+             />
+           </div>
+         
+        </div>
+        <div className="px-6 py-4 bg-gray-50 flex justify-end gap-3">
+          <button onClick={onClose} className="px-4 py-2 text-gray-700 font-medium hover:bg-gray-200 rounded-lg transition-colors">Cancel</button>
+          <button onClick={creClient} className="px-4 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary-hover transition-colors shadow-sm">{loading ? "Please wait...":"Add Client"}</button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+//model
+
+
+
 const ProjectDetails: React.FC = () => {
   const { id } = useParams();
+   const [isModalOpen, setIsModalOpen] = useState(false);
+  const baseUrl = import.meta.env.VITE_BASE_PROJECT_URL;
+  const [project, setProject]= useState<SingleProject>()
+
 
   const getSignalProject= async()=>{
     console.log("This is the Project ID:", id)
+    const userToken = getUserPri()
+    try{
+      if(userToken?.token){
+        const result = await axios.get<SingleProject>(`${baseUrl}/get_project?prod_id=${id}`, {headers:{
+                       Authorization : "Bearer "+userToken.token,
+                       "Content-Type": "application/json"
+                   }})
+
+        if(result.data){
+          setProject(result.data);
+        }
+      }else{
+        sessionStorage.removeItem('user')
+        toast.error("Session Expire", {position:"top-left"})
+      }
+  }catch(err){
+    console.log("Error:", err)
   }
+
+  }
+
+  // add client
+
 
 
   useEffect(()=>{
@@ -50,15 +192,15 @@ const ProjectDetails: React.FC = () => {
       {/* Header */}
       <div className="flex justify-between items-start mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Website Redesign Project</h1>
+          <h1 className="text-3xl font-bold text-gray-900">{project?.projectName}</h1>
           <div className="flex items-center gap-2 mt-2">
              <span className="w-2 h-2 bg-yellow-500 rounded-full"></span>
-             <span className="text-yellow-600 font-medium">In Progress</span>
+             <span className="text-yellow-600 font-medium">{project?.status}</span>
           </div>
         </div>
         <div className="flex gap-3">
             <Link 
-              to={`/app/projects/${id}/share`}
+              to={`/app/projects/${project?.projectId}/share`}
               className="px-5 py-2.5 bg-white border border-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors shadow-sm"
             >
               Share
@@ -74,15 +216,22 @@ const ProjectDetails: React.FC = () => {
         <div className="space-y-6">
           {/* Client Card */}
           <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-             <div className="flex items-center gap-4 mb-6">
-               <img src="https://picsum.photos/64/64?random=5" alt="Client" className="w-16 h-16 rounded-full object-cover" />
-               <div>
-                 <h3 className="font-bold text-lg text-gray-900">Jane Doe</h3>
-                 <p className="text-gray-500">Client</p>
-               </div>
+                 <p className="text-gray-500">Project Client</p>
+             <div className="block items-center gap-4 mb-6">
+                    {project?.client ? project.client.map(eachClient => (
+                        <div key={eachClient.clientId} className='flex justify-between w-full border-b border-gray-400 my-2'>
+                        <div>
+                            <h3 className=" block font-bold text-lg text-gray-900">{eachClient.name}</h3>
+                            <p className="text-gray-500">{eachClient.email}</p>
+                        </div>
+                        <button>Delete</button> <br />
+                    </div> 
+                    )) 
+                      :"No Client Created"
+                    }
              </div>
-             <button className="w-full py-2.5 bg-green-500 text-white rounded-lg font-medium hover:bg-green-600 transition-colors flex items-center justify-center gap-2">
-               <Mail size={18} /> Send Message
+             <button onClick={()=> setIsModalOpen(true)} className="w-full py-2.5 bg-green-500 text-white rounded-lg font-medium hover:bg-green-600 transition-colors flex items-center justify-center gap-2">
+               <Plus size={18} /> Add Client
              </button>
           </div>
 
@@ -92,19 +241,19 @@ const ProjectDetails: React.FC = () => {
              <div className="space-y-4">
                <div className="flex justify-between border-b border-gray-50 pb-2">
                  <span className="text-gray-500 text-sm">Start Date</span>
-                 <span className="text-gray-900 font-medium text-sm">Oct 1, 2023</span>
+                 <span className="text-gray-900 font-medium text-sm">{project?.dateCreated}</span>
                </div>
                <div className="flex justify-between border-b border-gray-50 pb-2">
                  <span className="text-gray-500 text-sm">Due Date</span>
-                 <span className="text-gray-900 font-medium text-sm">Dec 31, 2023</span>
+                 <span className="text-gray-900 font-medium text-sm">{project?.dueDate}</span>
                </div>
                <div className="flex justify-between border-b border-gray-50 pb-2">
                  <span className="text-gray-500 text-sm">Budget</span>
-                 <span className="text-gray-900 font-medium text-sm">$5,000</span>
+                 <span className="text-gray-900 font-medium text-sm">${project?.budget}</span>
                </div>
                <div className="flex justify-between pb-2">
                  <span className="text-gray-500 text-sm">Project ID</span>
-                 <span className="text-gray-900 font-medium text-sm">PROJ-12345</span>
+                 <span className="text-gray-900 font-medium text-sm">PROJ-{project?.projectId}</span>
                </div>
              </div>
           </div>
@@ -152,6 +301,7 @@ const ProjectDetails: React.FC = () => {
           </div>
         </div>
       </div>
+      <CreateProjectModal isOpen={isModalOpen} onClose={()=> setIsModalOpen(false)}
     </div>
   );
 };

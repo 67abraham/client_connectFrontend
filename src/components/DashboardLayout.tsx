@@ -32,6 +32,7 @@ const SidebarItem = ({ to, icon: Icon, label }: { to: string; icon: any; label: 
 
 const DashboardLayout: React.FC = () => {
   const navigate = useNavigate();
+  const [user, setUser]=useState({token:'', email:'', name:'', role:''});
 
 
   useEffect(()=>{
@@ -44,6 +45,8 @@ const DashboardLayout: React.FC = () => {
       if(!par.token){
         navigate("/login")
       }
+
+      setUser(par)
     }catch(err){
       console.log("Error: ", err)
       navigate("/login")
@@ -67,7 +70,7 @@ const DashboardLayout: React.FC = () => {
           <div className="flex items-center gap-3 p-3 bg-white/5 rounded-lg">
              <img src="https://picsum.photos/40/40?random=1" alt="User" className="w-10 h-10 rounded-full object-cover" />
              <div className="overflow-hidden">
-                <p className="text-sm font-semibold truncate">Elena Vance</p>
+                <p className="text-sm font-semibold truncate">{user?.name}</p>
                 <p className="text-xs text-gray-400 truncate">Freelance Designer</p>
              </div>
           </div>
@@ -110,7 +113,7 @@ const DashboardLayout: React.FC = () => {
              <div className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition-colors">
                <img src="https://picsum.photos/40/40?random=1" alt="Profile" className="w-8 h-8 rounded-full" />
                <div className="hidden md:block text-right">
-                 <p className="text-sm font-semibold text-gray-700 leading-none">Alex Morgan</p>
+                 <p className="text-sm font-semibold text-gray-700 leading-none">{user.name}</p>
                  <p className="text-xs text-gray-500 leading-none mt-1">Freelancer</p>
                </div>
                <ChevronDown size={16} className="text-gray-400" />
