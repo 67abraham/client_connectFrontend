@@ -84,7 +84,8 @@ const CreateProjectModal = ({ isOpen, onClose}: { isOpen: boolean; onClose: () =
 
                if(result.data){
                 setLoading(false)
-                navigate(`/app/projects/${id}`)
+                onClose()
+                //navigate(`/app/projects/${id}`)
                }
            }
            
@@ -174,6 +175,7 @@ const ProjectDetails: React.FC = () => {
   const [changeStatus, setChangeStatus] = useState(false)
   const [clientDele, setClientDele]= useState(false)
   const [colorChang, setColorChang]= useState(false)
+  const [reload, setReLoad]= useState(false)
 
 
   const navigate = useNavigate()
@@ -280,7 +282,7 @@ const ProjectDetails: React.FC = () => {
   useEffect(()=>{
     getSignalProject()
     console.log("call again")
-  },[changeStatus, clientDele])
+  },[changeStatus, clientDele, reload])
 
   return (
     <div className="max-w-7xl mx-auto pb-10">
@@ -397,7 +399,7 @@ const ProjectDetails: React.FC = () => {
           </div>
         </div>
       </div>
-      <CreateProjectModal isOpen={isModalOpen} onClose={()=> setIsModalOpen(false)}/>
+      <CreateProjectModal isOpen={isModalOpen} onClose={()=> {setIsModalOpen(false), setReLoad(true)}}/>
     </div>
   );
 };
