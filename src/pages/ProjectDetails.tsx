@@ -51,11 +51,9 @@ const CreateProjectModal = ({ isOpen, onClose}: { isOpen: boolean; onClose: () =
     const [client, setClient]= useState<Client>(DEFAULT_CLIENT)
     const[loading, setLoading]= useState(false)
     const baseUrl = import.meta.env.VITE_BASE_CLIENT_URL;
-
+    
   if (!isOpen) return null;
 
-   
-  
 
   function validateProjectData(){
     if(client.name&& client.email&&client.contact_info){
@@ -105,6 +103,10 @@ const CreateProjectModal = ({ isOpen, onClose}: { isOpen: boolean; onClose: () =
     }
     
   }
+
+ 
+
+
 
 
 
@@ -169,6 +171,10 @@ const ProjectDetails: React.FC = () => {
   const baseUrlClient = import.meta.env.VITE_BASE_CLIENT_URL;
   const [project, setProject]= useState<SingleProject>()
   const [disableBtn, setDisableBtn]= useState(false)
+  const [changeStatus, setChangeStatus] = useState(false)
+  const [clientDele, setClientDele]= useState(false)
+  const [colorChang, setColorChang]= useState(false)
+
 
   const navigate = useNavigate()
 
@@ -192,6 +198,11 @@ const ProjectDetails: React.FC = () => {
             setDisableBtn(true)
         }else{
           setDisableBtn(false)
+        }
+        if(result.data.status === 'Completed'){
+          setColorChang(true)
+        }else{
+          setColorChang(false)
         }
       }else{
         sessionStorage.removeItem('user')
@@ -218,7 +229,7 @@ const ProjectDetails: React.FC = () => {
 
         if(result.data){
           toast.success("Delete Success", {position:"top-left"})
-          // window.location.reload()
+          setClientDele(true)
           
         }
 
@@ -236,7 +247,31 @@ const ProjectDetails: React.FC = () => {
     }
 
 
-    //
+    
+  }
+
+   const handlerStatusChange= async()=>{
+    const status = 'Completed'
+    const prodId = sessionStorage.getItem('projectId')
+    const getToken = getUserPri()
+    try{
+      const result = await axios.put(`${baseUrl}/update/${status}/${prodId}`, status, {
+        headers:{
+          Authorization : "Bearer "+getToken?.token,
+          "Content-Type" : "application/json"
+        }
+      })
+
+      if(result.data){
+        setChangeStatus(true)
+        setColorChang(true)
+      }
+
+    }catch(err){
+      console.log("Error: ", err)
+      toast.error("System Error", {position:"top-left"})
+    }
+
   }
 
 
@@ -244,7 +279,8 @@ const ProjectDetails: React.FC = () => {
 
   useEffect(()=>{
     getSignalProject()
-  },[])
+    console.log("call again")
+  },[changeStatus, clientDele])
 
   return (
     <div className="max-w-7xl mx-auto pb-10">
@@ -253,8 +289,8 @@ const ProjectDetails: React.FC = () => {
         <div>
           <h1 className="text-3xl font-bold text-gray-900">{project?.projectName}</h1>
           <div className="flex items-center gap-2 mt-2">
-             <span className="w-2 h-2 bg-yellow-500 rounded-full"></span>
-             <span className="text-yellow-600 font-medium">{project?.status}</span>
+             <span className="w-2 h-2 bg-yellow-500 rounded-full" style={colorChang ? {background:'green'}:{}}></span>
+             <span className="text-yellow-600 font-medium" style={colorChang ? {color:'green'}:{}}>{project?.status}</span>
           </div>
         </div>
         <div className="flex gap-3">
@@ -264,7 +300,7 @@ const ProjectDetails: React.FC = () => {
             >
               Share
             </Link>
-            <button className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-lg font-medium shadow-sm transition-colors">
+            <button disabled={colorChang} onClick={handlerStatusChange} className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-lg font-medium shadow-sm transition-colors cursor-pointer" style={colorChang ? {backgroundColor:'gray'}:{}}>
               Mark as Complete
             </button>
         </div>
@@ -283,14 +319,14 @@ const ProjectDetails: React.FC = () => {
                               <h3 className=" block font-bold text-lg text-gray-900">{eachClient.name}</h3>
                               <p className="text-gray-500">{eachClient.email}</p>
                           </div>
-                          <button onClick={()=> deleteClient(eachClient.clientId)}>Delete</button> <br />
+                          <button onClick={()=> deleteClient(eachClient.clientId)} className='hover:text-red-500 cursor-pointer'>Delete</button> <br />
                         </div> 
                     )) 
                       :"No Client Created"
                     }
                     
              </div>
-             <button disabled={disableBtn} onClick={()=> setIsModalOpen(true)} className="w-full py-2.5 bg-green-500 text-white rounded-lg font-medium hover:bg-green-600 transition-colors flex items-center justify-center gap-2" style={disableBtn ? {backgroundColor:"gray", cursor:"not-allowed"}:{backgroundColor:"green"}}>
+             <button disabled={disableBtn} onClick={()=> setIsModalOpen(true)} className="w-full py-2.5 bg-green-500 text-white rounded-lg font-medium hover:bg-green-600 transition-colors flex items-center justify-center gap-2 cursor-pointer" style={disableBtn ? {backgroundColor:"gray", cursor:"not-allowed"}:{}}>
                <Plus size={18} /> Add Client
              </button>
           </div>

@@ -26,7 +26,7 @@ const ProjectCard = ({ projectId, projectName, description, status, dateCreated,
       </button>
     </div>
     <div className="flex items-center justify-between mt-6">
-      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${status === 'Complete'? "bg-green-100 text-green-700":"bg-yellow-100 text-yellow-700"}`}>
+      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${status === 'Completed'? "bg-green-100 text-green-700":"bg-yellow-100 text-yellow-700"}`}>
         {status}
       </span>
       <span className="text-xs text-gray-400">{dateCreated}</span>
