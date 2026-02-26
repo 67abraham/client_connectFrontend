@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Upload, Download, Trash2, FileText, Image, Folder, Plus, X } from 'lucide-react';
-import { type Client, type SingleProject } from '../types/types';
+import { Upload, Download, Trash2, FileText, Image, Folder, Plus, X, File } from 'lucide-react';
+import { Files, type Client, type SingleProject, type uploadFiles } from '../types/types';
 import axios from 'axios';
 import { getUserPri } from '../types/UserPrincipal';
 import toast from 'react-hot-toast';
+import type { ReactFormState } from 'react-dom/client';
+import { div, input, p } from 'framer-motion/client';
 
 const FileRow = ({ icon: Icon, name, size, locked }: any) => (
   <div className="flex items-center justify-between p-4 bg-white border border-gray-100 rounded-lg hover:shadow-sm transition-shadow group">
@@ -170,12 +172,17 @@ const ProjectDetails: React.FC = () => {
    const [isModalOpen, setIsModalOpen] = useState(false);
   const baseUrl = import.meta.env.VITE_BASE_PROJECT_URL;
   const baseUrlClient = import.meta.env.VITE_BASE_CLIENT_URL;
+  const baseUrlFile = import.meta.env.VITE_BASE_FILE_URL;
   const [project, setProject]= useState<SingleProject>()
   const [disableBtn, setDisableBtn]= useState(false)
   const [changeStatus, setChangeStatus] = useState(false)
   const [clientDele, setClientDele]= useState(false)
   const [colorChang, setColorChang]= useState(false)
   const [reload, setReLoad]= useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [uploading, setUploading]=useState(false)
+  const [loadingPer, setLoadingPer]=useState<number>(0)
+  const [file, setFile]=useState<Files[]>()
 
 
   const navigate = useNavigate()
@@ -194,7 +201,7 @@ const ProjectDetails: React.FC = () => {
 
         if(result.data){
           setProject(result.data);
-          console.log(result.data.client.length)
+          setFile(result.data.files)
         }
         if(result.data.client.length === 2){
             setDisableBtn(true)
@@ -274,6 +281,49 @@ const ProjectDetails: React.FC = () => {
       toast.error("System Error", {position:"top-left"})
     }
 
+  }
+
+  const handlerFile =async(files)=>{
+    setUploading(true)
+    try{
+      if(files && files.length > 0){
+        const getCurrentFile = files[0]
+        const user = getUserPri()
+        const fileInfo:uploadFiles = {"fileName": getCurrentFile.name, "projectId":sessionStorage.getItem('projectId'), "fileSize":(getCurrentFile.size / (1024 * 1024)).toFixed(2)  }
+        const fileMeteData = new FormData;
+        console.log(fileInfo.fileSize, fileInfo.projectId)
+        fileMeteData.append("file", getCurrentFile)
+        fileMeteData.append("fileInfo", JSON.stringify(fileInfo))
+        
+
+        const result = await axios.post<Files[]>(`${baseUrlFile}/upload_file`, fileMeteData, {
+          headers:{
+            Authorization :  "Bearer "+user?.token,
+            "Content-Type" : "multipart/form-data"
+
+          },
+          onUploadProgress(progressEvent) {
+            const percent:number =progressEvent.total ? Math.round((progressEvent.loaded * 100) / progressEvent.total):0;
+            setLoadingPer(percent)
+            
+          },
+        })
+
+        if(result.data){
+          setFile(result.data)
+          setUploading(false)
+
+        }
+
+
+      }
+
+    }catch(err){
+      setUploading(false)
+      console.log("Error: ", err )
+      toast.error("Upload Fail", {position:"top-left"})
+    }
+    
   }
 
 
@@ -382,24 +432,37 @@ const ProjectDetails: React.FC = () => {
              <h3 className="font-bold text-lg text-gray-900 mb-6">Upload Files</h3>
              
              {/* Upload Area */}
-             <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 mb-8 flex flex-col items-center justify-center text-center bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer group">
-               <div className="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                 <Upload size={24} />
-               </div>
-               <p className="font-medium text-gray-900">Click to upload <span className="text-gray-500 font-normal">or drag and drop</span></p>
-               <p className="text-xs text-gray-400 mt-1">SVG, PNG, JPG, or PDF (MAX. 10MB)</p>
-             </div>
+             <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 mb-8 flex flex-col items-center justify-center text-center bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer group"
+              onDragOver={(e)=> e.preventDefault()}
+              onDrop={(e)=>{ e.preventDefault(); handlerFile(e.dataTransfer.files)}}
+              onClick={()=> inputRef.current?.click()}
+              aria-disabled={uploading}
+             >
+              {uploading? <p className='font-medium text-gray-900'> Uploading {loadingPer}%</p> : 
+              <div className="w-full">
+                  <div className="flex items-center justify-center">
+                    <div  className="w-12 h-12 bg-green-100 text-green-600 rounded-full  flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                    <Upload size={24} />
+                    </div>
+                  </div>
+                  <input type='file' accept='.pdf, .jpeg, .jpg, .docx .zip' ref={inputRef} hidden onChange={(e)=>handlerFile(e.target.files)}></input>
+                    <p className="font-medium text-gray-900">Click to upload <span className="text-gray-500 font-normal">or drag and drop</span></p>
+                    <p className="text-xs text-gray-400 mt-1">SVG, PNG, JPG, or PDF</p>
+              </div>
+             
+              }
+              </div> 
 
              <h3 className="font-bold text-lg text-gray-900 mb-4">Project Files</h3>
-             <div className="space-y-3">
-               <FileRow icon={Image} name="Brand_Logo_Final.svg" size="1.2 MB" locked={false} />
-               <FileRow icon={FileText} name="Homepage_Wireframes.pdf" size="4.5 MB" locked={true} />
-               <FileRow icon={Folder} name="Marketing_Assets.zip" size="8.9 MB" locked={false} />
+            { file && file.length > 0? file?.map((blob)=>(
+              <div key={blob.fileId} className="space-y-3">
+               <FileRow icon={File} name={blob.fileName} size={blob.fileSize} locked={false} />
              </div>
+            )): "No File Upload" }
           </div>
         </div>
       </div>
-      <CreateProjectModal isOpen={isModalOpen} onClose={()=> {setIsModalOpen(false), setReLoad(true)}}/>
+      <CreateProjectModal isOpen={isModalOpen} onClose={()=> {setIsModalOpen(false); setReLoad(true)}}/>
     </div>
   );
 };

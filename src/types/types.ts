@@ -46,8 +46,15 @@ export interface Files {
   fileId: string;
   fileName: string;
   upload_link: string;
+  fileSize: string;
   dateCreated: string;
   is_watermarked: boolean
+}
+
+export interface uploadFiles {
+  fileName: string;
+  projectId: string | null;
+  fileSize: string;
 }
 
 
