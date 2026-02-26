@@ -1,14 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Upload, Download, Trash2, FileText, Image, Folder, Plus, X, File } from 'lucide-react';
-import { Files, type Client, type SingleProject, type uploadFiles } from '../types/types';
+import { type Files, type Client, type SingleProject, type uploadFiles } from '../types/types';
 import axios from 'axios';
 import { getUserPri } from '../types/UserPrincipal';
 import toast from 'react-hot-toast';
-import type { ReactFormState } from 'react-dom/client';
-import { div, input, p } from 'framer-motion/client';
 
-const FileRow = ({ icon: Icon, name, size, locked }: any) => (
+
+const FileRow = ({ icon: Icon, name, size, locked, link, deleFile }: any) => (
   <div className="flex items-center justify-between p-4 bg-white border border-gray-100 rounded-lg hover:shadow-sm transition-shadow group">
     <div className="flex items-center gap-4">
       <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500">
@@ -16,7 +15,7 @@ const FileRow = ({ icon: Icon, name, size, locked }: any) => (
       </div>
       <div>
         <p className="font-semibold text-gray-800 text-sm">{name}</p>
-        <p className="text-xs text-gray-400">{size}</p>
+        <p className="text-xs text-gray-400">{size}MB</p>
       </div>
     </div>
     <div className="flex items-center gap-3">
@@ -29,10 +28,11 @@ const FileRow = ({ icon: Icon, name, size, locked }: any) => (
           <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span> Unlocked
         </span>
       )}
-      <button className="p-2 text-gray-400 hover:text-gray-600 rounded-md hover:bg-gray-50 transition-colors">
+      
+      <Link to={link} target='_blank' className="p-2 text-gray-400 hover:text-gray-600 rounded-md hover:bg-gray-50 transition-colors">
         <Download size={18} />
-      </button>
-      <button className="p-2 text-gray-400 hover:text-red-500 rounded-md hover:bg-red-50 transition-colors">
+      </Link>
+      <button onClick={deleFile} className="p-2 text-gray-400 hover:text-red-500 rounded-md hover:bg-red-50 transition-colors">
         <Trash2 size={18} />
       </button>
     </div>
@@ -310,7 +310,7 @@ const ProjectDetails: React.FC = () => {
         })
 
         if(result.data){
-          setFile(result.data)
+          getSignalProject()
           setUploading(false)
 
         }
@@ -324,6 +324,11 @@ const ProjectDetails: React.FC = () => {
       toast.error("Upload Fail", {position:"top-left"})
     }
     
+  }
+
+  const handlerDeleFile=async(id:string)=>{
+    console.log("file: ", id)
+    //
   }
 
 
@@ -438,14 +443,14 @@ const ProjectDetails: React.FC = () => {
               onClick={()=> inputRef.current?.click()}
               aria-disabled={uploading}
              >
-              {uploading? <p className='font-medium text-gray-900'> Uploading {loadingPer}%</p> : 
+              {uploading? <p className='font-sm text-gray-900'> Uploading {loadingPer}%</p> : 
               <div className="w-full">
                   <div className="flex items-center justify-center">
                     <div  className="w-12 h-12 bg-green-100 text-green-600 rounded-full  flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                     <Upload size={24} />
                     </div>
                   </div>
-                  <input type='file' accept='.pdf, .jpeg, .jpg, .docx .zip' ref={inputRef} hidden onChange={(e)=>handlerFile(e.target.files)}></input>
+                  <input type='file' accept='.pdf, .jpeg, .jpg, .docx, .zip, .svg' ref={inputRef} hidden onChange={(e)=>handlerFile(e.target.files)}></input>
                     <p className="font-medium text-gray-900">Click to upload <span className="text-gray-500 font-normal">or drag and drop</span></p>
                     <p className="text-xs text-gray-400 mt-1">SVG, PNG, JPG, or PDF</p>
               </div>
@@ -456,9 +461,9 @@ const ProjectDetails: React.FC = () => {
              <h3 className="font-bold text-lg text-gray-900 mb-4">Project Files</h3>
             { file && file.length > 0? file?.map((blob)=>(
               <div key={blob.fileId} className="space-y-3">
-               <FileRow icon={File} name={blob.fileName} size={blob.fileSize} locked={false} />
+               <FileRow icon={File} name={blob.fileName} size={blob.fileSize} locked={false} link={blob.upload_link} deleFile={()=>handlerDeleFile(blob.fileId)}/>
              </div>
-            )): "No File Upload" }
+            )): <p className='text-gray-400'>No File Upload</p> }
           </div>
         </div>
       </div>
