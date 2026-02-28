@@ -327,7 +327,31 @@ const ProjectDetails: React.FC = () => {
   }
 
   const handlerDeleFile=async(id:string)=>{
-    console.log("file: ", id)
+    const user = getUserPri();
+    try{
+
+      const requestData = {"fileId":id, "projectId": sessionStorage.getItem("projectId")}
+      const result = await axios.delete(`${baseUrlFile}/delete_file`, {data: requestData, headers:{
+        Authorization : "Bearer "+user?.token,
+        "Content-Type" : "application/json"
+      }})
+
+      if(result.data){
+        setClientDele(true)
+
+      }
+
+    }catch(err){
+      console.log("Error: ", err )
+      toast.error("Delete Fail", {position:"top-left"})
+
+    }
+    
+  }
+
+  //dangerious zone
+
+  const handlerDeleteProject=async()=>{
     //
   }
 
@@ -364,7 +388,6 @@ const ProjectDetails: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left Column */}
         <div className="space-y-6">
           {/* Client Card */}
           <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
@@ -411,11 +434,12 @@ const ProjectDetails: React.FC = () => {
              </div>
           </div>
 
-          {/* Progress */}
+          {/* delete project zone */}
           <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
             <div className="flex justify-between items-center mb-2">
-              <span className="font-medium text-gray-900">Project Progress</span>
-              <span className="text-green-500 font-bold">75%</span>
+              <span className="font-medium text-gray-900">Danger Zone</span>
+              <p>Note: There is no backup to restore deleted project,<br/> if the project is deleted it is gone forever</p>
+              <button>Delete Project</button>
             </div>
             <div className="w-full bg-gray-100 rounded-full h-2.5">
               <div className="bg-green-500 h-2.5 rounded-full" style={{ width: '75%' }}></div>
