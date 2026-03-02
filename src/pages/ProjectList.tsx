@@ -180,10 +180,11 @@ const ProjectsList: React.FC = () => {
   }
 
   const searchItem=async()=>{
+    console.log(search)
     try{
         const getToken = getUserPri()
         if(search && getToken?.token){
-            const result = await axios.get<ReProject[]>(`${baseUrl}/get_search?data=${search}`,
+            const result = await axios.get<ReProject[]>(`${baseUrl}/search_project?data=${search}`,
             {
                 headers:{
                     Authorization: "Bearer "+getToken.token,
@@ -238,8 +239,9 @@ const ProjectsList: React.FC = () => {
           <input 
             type="text" 
             value={search}
+            onKeyDown={(e)=>{if(e.key === 'Enter'){searchItem()}}}
             onChange={(e)=> setSearch(e.target.value)}
-            onClick={()=>searchItem}
+            
             placeholder="Search projects..." 
             className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none" 
           />

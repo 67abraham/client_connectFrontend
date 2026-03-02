@@ -280,6 +280,7 @@ const ProjectDetails: React.FC = () => {
     }catch(err){
       console.log("Error: ", err)
       toast.error("System Error", {position:"top-left"})
+     
     }
 
   }
@@ -357,7 +358,7 @@ const ProjectDetails: React.FC = () => {
 
     const user = getUserPri()
     try{
-      const result = await axios.delete(`${baseUrl}/delete_project/${id}`, {headers:{Authorization: "Bearer "+user?.token, "Content-Type": "application/json"}})
+      const result = await axios.delete(`${baseUrl}/delete_project?prod_id=${id}`, {headers:{Authorization: "Bearer "+user?.token, "Content-Type": "application/json"}})
       if(result.data){
         navigate("/projects")
       }
