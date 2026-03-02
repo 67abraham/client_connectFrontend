@@ -170,9 +170,9 @@ const ProjectsList: React.FC = () => {
             setMsg("No Project Found")
         }
     }catch(err){
-        // sessionStorage.removeItem('user')
+        sessionStorage.removeItem('user')
         console.log("Error:", err)
-        // navigate("/login")
+        navigate("/login")
         setMsg("Error Loading")
         toast.error("Session Expired",{position:"top-left"})
 

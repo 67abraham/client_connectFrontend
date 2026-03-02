@@ -60,7 +60,7 @@ const DashboardHome: React.FC = () => {
         setProj(result.data);
         setMsg("");
       } else {
-        setMsg("No Project Created");
+        setMsg("No Recent Project for this Month");
       }
     } catch (err) {
       setMsg("");

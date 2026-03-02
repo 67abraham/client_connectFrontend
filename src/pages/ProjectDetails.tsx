@@ -2,9 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Upload, Download, Trash2, FileText, Image, Folder, Plus, X, File } from 'lucide-react';
 import { type Files, type Client, type SingleProject, type uploadFiles } from '../types/types';
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
 import { getUserPri } from '../types/UserPrincipal';
 import toast from 'react-hot-toast';
+import DeleteConfirmation from '../components/DeleteProject';
 
 
 const FileRow = ({ icon: Icon, name, size, locked, link, deleFile }: any) => (
@@ -166,7 +167,6 @@ const CreateProjectModal = ({ isOpen, onClose}: { isOpen: boolean; onClose: () =
 //model
 
 
-
 const ProjectDetails: React.FC = () => {
   const { id } = useParams();
    const [isModalOpen, setIsModalOpen] = useState(false);
@@ -183,6 +183,7 @@ const ProjectDetails: React.FC = () => {
   const [uploading, setUploading]=useState(false)
   const [loadingPer, setLoadingPer]=useState<number>(0)
   const [file, setFile]=useState<Files[]>()
+  const [isDeleteCard, setIsDeleteCard]=useState(false)
 
 
   const navigate = useNavigate()
@@ -351,9 +352,21 @@ const ProjectDetails: React.FC = () => {
 
   //dangerious zone
 
-  const handlerDeleteProject=async()=>{
-    //
+  const handlerDeleteProject=async(id)=>{
+    console.log(id)
+
+    const user = getUserPri()
+    try{
+      const result = await axios.delete(`${baseUrl}/delete_project/${id}`, {headers:{Authorization: "Bearer "+user?.token, "Content-Type": "application/json"}})
+      if(result.data){
+        navigate("/projects")
+      }
+    }catch(err){
+      console.log("Error:", AxiosError.from(err))
+    }
+    
   }
+
 
 
 
@@ -434,17 +447,7 @@ const ProjectDetails: React.FC = () => {
              </div>
           </div>
 
-          {/* delete project zone */}
-          <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-            <div className="flex justify-between items-center mb-2">
-              <span className="font-medium text-gray-900">Danger Zone</span>
-              <p>Note: There is no backup to restore deleted project,<br/> if the project is deleted it is gone forever</p>
-              <button>Delete Project</button>
-            </div>
-            <div className="w-full bg-gray-100 rounded-full h-2.5">
-              <div className="bg-green-500 h-2.5 rounded-full" style={{ width: '75%' }}></div>
-            </div>
-          </div>
+          
         </div>
 
         {/* Main Content (Right Column) */}
@@ -490,8 +493,25 @@ const ProjectDetails: React.FC = () => {
             )): <p className='text-gray-400'>No File Upload</p> }
           </div>
         </div>
+        {/* delete project zone */}
+          <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+            <div className="block justify-between items-center mb-2">
+              <span className="font-medium text-red-900">Danger Zone</span>
+              <p className='text-sm text-gray-400'>Note: There is no backup to restore deleted project, if the project is deleted it is gone forever.</p>
+              <button onClick={()=>setIsDeleteCard(true)} className="px-4 py-2.5 my-2 w-full text-center cursor-pointer rounded-xl text-sm font-medium text-white bg-red-600 hover:bg-red-700 shadow-sm shadow-red-200 dark:shadow-none transition-colors"
+                >Delete Project</button>
+            </div>
+           
+          </div>
       </div>
       <CreateProjectModal isOpen={isModalOpen} onClose={()=> {setIsModalOpen(false); setReLoad(true)}}/>
+      <DeleteConfirmation
+        isOpen={isDeleteCard}
+        onClose={() => setIsDeleteCard(false)}
+        onConfirm={()=>handlerDeleteProject(project?.projectId)}
+        title={project?.projectName}
+        description="Are you sure you want to delete this project? All associated tasks and files will be permanently removed."
+      />
     </div>
   );
 };
