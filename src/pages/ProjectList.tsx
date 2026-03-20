@@ -149,6 +149,7 @@ const ProjectsList: React.FC = () => {
   const [getProject, setGetProject]=useState<ReProject[]>([])
   const [msg, setMsg] = useState("");
   const [search, setSearch]= useState("");
+  const [value_opt, setValue_opt]= useState("")
 
   const baseUrl = import.meta.env.VITE_BASE_PROJECT_URL
 
@@ -181,6 +182,7 @@ const ProjectsList: React.FC = () => {
 
   const searchItem=async()=>{
     console.log(search)
+    setGetProject([])
     try{
         const getToken = getUserPri()
         if(search && getToken?.token){
@@ -193,8 +195,10 @@ const ProjectsList: React.FC = () => {
             if(result.data.length>0){
                 setGetProject(result.data)
                 setMsg("")
+                setSearch("")
             }else{
-                setMsg("No Project Found")
+                setMsg("No Project Match")
+               
             }
         }else{
             toast.error("search empty",{
@@ -202,12 +206,38 @@ const ProjectsList: React.FC = () => {
             })
         }
     }catch(err){
-        // sessionStorage.removeItem("user")
+        sessionStorage.removeItem("user")
         console.log("Error:", err)
-        // navigate("/login")
+        navigate("/login")
     }
 
+   
+
   }
+
+   const filterSearch= async(data)=>{
+      console.log(data)
+      setGetProject([])
+      const user = getUserPri()
+      try{
+        if(data){
+          const result = await axios.get<ReProject[]>(`${baseUrl}/filter_project?data=${data}`, {headers:{Authorization : "Bearer "+user?.token, "Content-Type" : "application/json"}})
+          if(result.data){
+            setGetProject(result.data)
+          }
+
+          if(result.data.length >0){
+            setMsg("")
+          }else{
+            setMsg("No Filter Match")
+          }
+
+        }
+      }catch(err){
+        console.log(err)
+      }
+
+    }
  
    useEffect(() => {
       const getUser = getUserPri();
@@ -241,22 +271,17 @@ const ProjectsList: React.FC = () => {
             value={search}
             onKeyDown={(e)=>{if(e.key === 'Enter'){searchItem()}}}
             onChange={(e)=> setSearch(e.target.value)}
-            
             placeholder="Search projects..." 
             className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none" 
           />
         </div>
         <div className="flex gap-2">
-           <select className="px-4 py-2.5 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none cursor-pointer">
-             <option>Status</option>
-             <option>Active</option>
-             <option>Pending</option>
-             <option>Completed</option>
+           <select onChange={(e)=> {filterSearch(e.target.value); setValue_opt(e.target.value)}} value={value_opt} className="px-4 py-2.5 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none cursor-pointer">
+             <option defaultValue ="">Status</option>
+             <option value='in process'>In Process</option>
+             <option value ='Completed'>Completed</option>
            </select>
-           <select className="px-4 py-2.5 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none cursor-pointer">
-             <option>Client</option>
-             <option>Innovate Inc.</option>
-           </select>
+           
            <div className="flex border border-gray-200 rounded-lg overflow-hidden bg-white">
              <button className="p-2.5 bg-blue-50 text-blue-600"><Grid size={20} /></button>
              <button className="p-2.5 text-gray-400 hover:bg-gray-50"><List size={20} /></button>
@@ -264,6 +289,7 @@ const ProjectsList: React.FC = () => {
         </div>
       </div>
 
+      
       {/* Grid */}
         {<h2>{msg}</h2>}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
