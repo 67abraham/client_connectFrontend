@@ -385,12 +385,7 @@ const ProjectDetails: React.FC = () => {
           </div>
         </div>
         <div className="flex gap-3">
-            <Link 
-              to={`/app/projects/${project?.projectId}/share`}
-              className="px-5 py-2.5 bg-white border border-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors shadow-sm"
-            >
-              Share
-            </Link>
+            
             <button disabled={colorChang} onClick={handlerStatusChange} className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-lg font-medium shadow-sm transition-colors cursor-pointer" style={colorChang ? {backgroundColor:'gray'}:{}}>
               Mark as Complete
             </button>

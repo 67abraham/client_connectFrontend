@@ -32,6 +32,12 @@ const DashboardLayout: React.FC = () => {
   const navigate = useNavigate();
   const [user, setUser]=useState({token:'', email:'', name:'', role:''});
 
+  function handlerlogout ()
+{
+  sessionStorage.removeItem('user')
+  sessionStorage.removeItem('projectId')
+  navigate("/")
+}
   useEffect(()=>{
     try{
       const getToken = sessionStorage.getItem("user")
@@ -80,7 +86,7 @@ const DashboardLayout: React.FC = () => {
         </nav>
 
         <div className="px-4 py-6 border-t border-gray-800">
-          <SidebarItem to="/app/settings" icon={Settings} label="Settings" />
+          <SidebarItem to="/app/user/setting" icon={Settings} label="Settings" />
           <button className="flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-white transition-colors w-full text-left">
             <HelpCircle size={20} />
             <span className="font-medium">Help Center</span>
@@ -90,7 +96,7 @@ const DashboardLayout: React.FC = () => {
             className="flex items-center gap-3 px-4 py-3 text-red-400 hover:text-red-300 transition-colors w-full text-left mt-2"
           >
             <LogOut size={20} />
-            <span className="font-medium">Log Out</span>
+            <span className="font-medium" onClick={handlerlogout}>Log Out</span>
           </button>
         </div>
       </aside>

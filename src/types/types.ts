@@ -1,3 +1,4 @@
+import { Interface } from "readline";
 
 
 export interface CreProject {
@@ -87,5 +88,11 @@ export interface SingleProject{
      budget: string;
     client:Client[]
     files:Files[]
+
+}
+
+export interface UserInvite{
+  name: string,
+  projectName:string
 
 }

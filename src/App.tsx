@@ -8,6 +8,7 @@ import ProjectsList from "./pages/ProjectList";
 import ProjectDetails from "./pages/ProjectDetails";
 import ShareLink from "./pages/shareLink";
 import { VerifiedUser } from "./pages/VerifiedUser";
+import Settings from "./pages/Setting";
 
 
 function App() {
@@ -29,6 +30,7 @@ function App() {
         <Route path="projects" element={<ProjectsList/>}/>
         <Route path="projects/:id" element={<ProjectDetails/>}/>
         <Route path="projects/:id/share" element={<ShareLink/>}/>
+        <Route path="user/setting" element={<Settings/>}/>
       
       </Route>
 
