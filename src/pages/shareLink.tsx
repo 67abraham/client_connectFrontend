@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { Link, Copy, RotateCcw } from 'lucide-react';
 import axios from 'axios';
 import { getUserPri } from '../types/UserPrincipal';
@@ -7,7 +7,6 @@ import toast from 'react-hot-toast';
 
 const ShareLink: React.FC = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
   const [linkValue, setLinkValue]= useState("")
   const [ duration, setDuration] = useState("");
   const [loading, setLoading] = useState(false);

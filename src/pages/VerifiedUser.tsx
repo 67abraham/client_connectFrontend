@@ -31,14 +31,14 @@ export const VerifiedUser = () => {
 
     const handlerAccountVer = async()=>{
         setLoading(true)
-        const data = {"client_email": c_Email, "token": code, "projectId": sessionStorage.getItem('projectId'), "dayExpiration": 3}
+        const data = {"client_email": c_Email, "token": token, "dayExpiration": 3}
+        console.log(data)
         try{
             const result= await axios.post(`${baseUrl}/verified_acc`, data);
             if(result.data){
                 sessionStorage.setItem('session_data',JSON.stringify(result.data))
                 setLoading(false)
-                toast.success("kehe") //remove later
-                navigate("#")
+                navigate("/project/client_preview")
             }
 
         }catch(err){

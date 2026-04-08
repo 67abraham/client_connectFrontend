@@ -9,6 +9,7 @@ import ProjectDetails from "./pages/ProjectDetails";
 import ShareLink from "./pages/shareLink";
 import { VerifiedUser } from "./pages/VerifiedUser";
 import Settings from "./pages/Setting";
+import { PaymentPreview } from "./pages/PaymentPreview";
 
 
 function App() {
@@ -23,6 +24,7 @@ function App() {
       <Route path="/register/verified_account" element={<VerifyAccount/>}/>
 
       <Route path="/magic_link/:code" element={<VerifiedUser/>}/>
+      <Route path="/project/client_preview" element={<PaymentPreview/>}/>
 
       <Route path="/app" element={<DashboardLayout/>}>
         <Route index element={<Navigate to={"/app/dashboard"} replace/>}/>
