@@ -1,4 +1,3 @@
-import { Interface } from "readline";
 
 
 export interface CreProject {
@@ -94,5 +93,17 @@ export interface SingleProject{
 export interface UserInvite{
   name: string,
   projectName:string
+
+}
+
+export interface Invoice{
+  amount:string,
+  currency:string,
+  datedCrated:string
+  invoiceId:string
+  invoiceNumber:string
+  payment:string
+  status:string
+  stripe_invoice_id:string
 
 }

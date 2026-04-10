@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import stompjs from ''
 import { 
   FileText, 
   
@@ -11,7 +12,7 @@ import {
   Clock,
   Lock
 } from 'lucide-react';
-import { type Files } from '../types/types';
+import { type Files, type Invoice } from '../types/types';
 
 interface Message {
   id: string;
@@ -30,8 +31,11 @@ export const PaymentPreview: React.FC = () => {
       timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2), // 2 hours ago
     }
   ]);
+  const [conn, setConn]= useState(false)
+  const [clickBtn, setClickBtn]=useState(false)
 
   const [data, setData]=useState<Files>()
+  const [invoice, setInvoice]=useState<Invoice>()
 
 
   const handleSendMessage = (e: React.FormEvent) => {
@@ -49,10 +53,22 @@ export const PaymentPreview: React.FC = () => {
     setNewMessage('');
   };
 
+  //open websocket connection
+
+  const handlerConnect = async()=>{
+    setClickBtn(true)
+    //const stompClient = Stom
+    //
+  }
+
+
+
+
   useEffect(()=>{
         const getAllData= sessionStorage.getItem('session_data')
         if(getAllData){
             const parsed = JSON.parse(getAllData)
+            setInvoice(parsed.files.invoice)
             setData(parsed.files)
         }
   
@@ -126,7 +142,7 @@ export const PaymentPreview: React.FC = () => {
                   <div>
                     <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Total Amount Due</p>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-3xl font-bold text-slate-900 dark:text-white">$2,450.00</span>
+                      <span className="text-3xl font-bold text-slate-900 dark:text-white">${invoice?.amount}.00</span>
                       <span className="text-sm text-slate-500 dark:text-slate-400">USD</span>
                     </div>
                   </div>
@@ -170,13 +186,13 @@ export const PaymentPreview: React.FC = () => {
                     className={`flex gap-3 ${msg.sender === 'client' ? 'flex-row-reverse' : ''}`}
                   >
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                      msg.sender === 'client' 
+                      msg.sender.includes('client') 
                         ? 'bg-primary/10 text-primary' 
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                     }`}>
                       <User className="w-4 h-4" />
                     </div>
-                    <div className={`max-w-[75%] ${msg.sender === 'client' ? 'text-right' : 'text-left'}`}>
+                    <div className={`max-w-[75%] ${msg.sender.includes('client') ? 'text-right' : 'text-left'}`}>
                       <div className={`inline-block p-3 rounded-2xl text-sm ${
                         msg.sender === 'client'
                           ? 'bg-primary text-white rounded-tr-sm'
@@ -194,7 +210,7 @@ export const PaymentPreview: React.FC = () => {
 
               {/* Input Area */}
               <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 rounded-b-2xl">
-                <form onSubmit={handleSendMessage} className="flex gap-2">
+                {conn ? <form onSubmit={handleSendMessage} className="flex gap-2">
                   <input
                     type="text"
                     value={newMessage}
@@ -209,7 +225,7 @@ export const PaymentPreview: React.FC = () => {
                   >
                     <Send className="w-4 h-4 ml-0.5" />
                   </button>
-                </form>
+                </form>: clickBtn ? <h2 className="flex gap-2 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors w-full sm:w-auto justify-center">Establishing Connection, Please wait</h2> : <button className="cursor-pointer flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors w-full sm:w-auto justify-center" onClick={handlerConnect}>Start Messaging</button> }
               </div>
             </div>
           </motion.div>

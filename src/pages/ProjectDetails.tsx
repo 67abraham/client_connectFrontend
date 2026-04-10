@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Upload, Download, Trash2, Plus, X, File } from 'lucide-react';
+import { Upload, Download, Trash2, Plus, X, File, Bell } from 'lucide-react';
 import { type Files, type Client, type SingleProject, type uploadFiles } from '../types/types';
 import axios, { AxiosError } from 'axios';
 import { getUserPri } from '../types/UserPrincipal';
 import toast from 'react-hot-toast';
 import DeleteConfirmation from '../components/DeleteProject';
+import { Chat } from './chat';
 
 
 const FileRow = ({ icon: Icon, name, fileId, size, link, deleFile }: any) => (
@@ -181,6 +182,7 @@ const ProjectDetails: React.FC = () => {
   const [loadingPer, setLoadingPer]=useState<number>(0)
   const [file, setFile]=useState<Files[]>()
   const [isDeleteCard, setIsDeleteCard]=useState(false)
+  const [activeTab, setActiveTab]= useState("file")
 
 
   const navigate = useNavigate()
@@ -446,13 +448,12 @@ const ProjectDetails: React.FC = () => {
         <div className="lg:col-span-2">
           {/* Tabs */}
           <div className="bg-dark-sidebar text-gray-400 rounded-t-xl overflow-hidden flex text-sm font-medium">
-             <button className="px-6 py-4 hover:text-white transition-colors">Overview</button>
-             <button className="px-6 py-4 text-white border-b-2 border-primary bg-white/5">Files</button>
-             <button className="px-6 py-4 hover:text-white transition-colors">Messages</button>
-             <button className="px-6 py-4 hover:text-white transition-colors">Invoice</button>
+              <button onClick={()=>setActiveTab("overview")} className="px-6 py-4 text-white border-b-2 border-primary bg-white/5 hover:bg-primary-hover cursor-pointer">Overview</button>
+             <button onClick={()=>setActiveTab("file")} className="px-6 py-4 text-white border-b-2 border-primary bg-white/5 hover:bg-primary-hover cursor-pointer">Files</button>
+             <button onClick={()=>setActiveTab("message")} className="px-6 py-4 text-white border-b-2 border-primary bg-white/5 hover:bg-primary-hover cursor-pointer flex"> Messages <Bell size={10}/></button>   
           </div>
 
-          <div className="bg-white p-6 rounded-b-xl border border-gray-200 border-t-0 shadow-sm min-h-[500px]">
+          {activeTab === 'file' && (<div className="bg-white p-6 rounded-b-xl border border-gray-200 border-t-0 shadow-sm min-h-[500px]">
              <h3 className="font-bold text-lg text-gray-900 mb-6">Upload Files</h3>
              
              {/* Upload Area */}
@@ -483,7 +484,17 @@ const ProjectDetails: React.FC = () => {
                <FileRow icon={File} name={blob.fileName} size={blob.fileSize} fileId={blob.fileId} link={blob.upload_link} deleFile={()=>handlerDeleFile(blob.fileId)}/>
              </div>
             )): <p className='text-gray-400'>No File Upload</p> }
-          </div>
+          </div>)}
+          {activeTab=== 'message' &&(
+            <div className="bg-white p-6 rounded-b-xl border border-gray-200 border-t-0 shadow-sm min-h-[500px]">
+              <Chat/>
+            </div>
+          )}
+           {activeTab=== 'overview' &&(
+            <div className="bg-white p-6 rounded-b-xl border border-gray-200 border-t-0 shadow-sm min-h-[500px]">
+              <h2>from Project Overview</h2>
+            </div>
+          )}
         </div>
         {/* delete project zone */}
           <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">

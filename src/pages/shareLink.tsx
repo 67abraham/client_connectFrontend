@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Link, Copy, RotateCcw } from 'lucide-react';
+import { Link, Copy, RotateCcw} from 'lucide-react';
 import axios from 'axios';
 import { getUserPri } from '../types/UserPrincipal';
 import toast from 'react-hot-toast';
@@ -10,26 +10,34 @@ const ShareLink: React.FC = () => {
   const [linkValue, setLinkValue]= useState("")
   const [ duration, setDuration] = useState("");
   const [loading, setLoading] = useState(false);
+  const [fileAmount, setFileAmount]= useState("")
 
   const baseUrl = import.meta.env.VITE_BASE_MAGIC_URL;
-
+  
 
   const handerLinkCreation = async()=>{
-   const magicLink = {"fileId":id,"projectId":sessionStorage.getItem('projectId'), "dayExpiration": duration || '3'};
+   const magicLink = {"fileId":id,"projectId":sessionStorage.getItem('projectId'), "dayExpiration": duration || '3', "amount":fileAmount};
    const getUser =getUserPri();
    console.log(magicLink)
    try{
-      const result  = await axios.post(`${baseUrl}/creat_link`, magicLink, {headers:{
-         Authorization: "Bearer "+getUser?.token,
-         "Content-Type": "application/json"
-      }})
+      if(fileAmount !== null){
+            const result  = await axios.post(`${baseUrl}/creat_link`, magicLink, {headers:{
+            Authorization: "Bearer "+getUser?.token,
+            "Content-Type": "application/json"
+         }})
 
-      if(result.data){
-         setLinkValue(result.data)
-         setLoading(true)
+         if(result.data){
+            setLinkValue(result.data)
+            setLoading(true)
+         }
+
+      }else{
+          toast.error("Amount Can't Empty", {position:"top-left"})
       }
+      
 
       setLoading(false)
+     
 
    }catch(err){
       toast.error("No Client Added to Project", {position:"top-left"})
@@ -70,6 +78,18 @@ const ShareLink: React.FC = () => {
                       <RotateCcw size={18} /> {loading ? "Generating...": "Generate Link"}
                    </button>
                 </div>
+             </div>
+
+             <div>
+               <h2>Amount to be Paid <span className="text-red-500">*</span> </h2>
+               <input type='number'
+               placeholder='100'
+               inputMode='numeric'
+               value={fileAmount}
+               onChange={(e)=>setFileAmount(e.target.value)}
+               className='p-2 border rounded bg-gray-50 border-gray-200'
+
+               />
              </div>
 
              <div className="grid grid-cols-1 md:grid-cols-2 gap-10">

@@ -2,7 +2,7 @@ import { Lock } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { type UserInvite } from '../types/types'
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
 import toast from 'react-hot-toast'
 
 export const VerifiedUser = () => {
@@ -31,7 +31,7 @@ export const VerifiedUser = () => {
 
     const handlerAccountVer = async()=>{
         setLoading(true)
-        const data = {"client_email": c_Email, "token": token, "dayExpiration": 3}
+        const data = {"client_email": c_Email, "token": token, "dayExpiration": 3, "amount": 0}
         console.log(data)
         try{
             const result= await axios.post(`${baseUrl}/verified_acc`, data);
@@ -42,8 +42,13 @@ export const VerifiedUser = () => {
             }
 
         }catch(err){
-            setLoading(false)
+             setLoading(false)
+               toast.error("Wrong Credential", {position:"top-left"})
             console.log("error:", err)
+
+          
+            
+         
         }
     }
 
