@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import stompjs from ''
+
 import { 
   FileText, 
-  
   CreditCard, 
   Send, 
   MessageSquare, 
@@ -12,57 +11,119 @@ import {
   Clock,
   Lock
 } from 'lucide-react';
-import { type Files, type Invoice } from '../types/types';
+import { type Files, type Invoice, type Message } from '../types/types';
+import { Client } from '@stomp/stompjs';
+import SockJs from 'sockjs-client'
+import toast from 'react-hot-toast';
 
-interface Message {
-  id: string;
-  sender: 'client' | 'freelancer';
-  text: string;
-  timestamp: Date;
+
+const DEFAULT_MESSAGE: Message= {
+  ids:'',
+  from: '',
+  to: '',
+  content: 'Hi',
+  timestamp: Date().toString
 }
 
 export const PaymentPreview: React.FC = () => {
   const [newMessage, setNewMessage] = useState('');
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: '1',
-      sender: 'freelancer',
-      text: 'Hi! I have uploaded the final deliverables for your review. Please let me know if everything looks good, or if you have any final commitments before we wrap up.',
-      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2), // 2 hours ago
-    }
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [conn, setConn]= useState(false)
   const [clickBtn, setClickBtn]=useState(false)
 
   const [data, setData]=useState<Files>()
   const [invoice, setInvoice]=useState<Invoice>()
+  const stompClient = useRef<Client | null>(null)
 
 
-  const handleSendMessage = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newMessage.trim()) return;
-
-    const message: Message = {
-      id: Date.now().toString(),
-      sender: 'client',
-      text: newMessage,
-      timestamp: new Date(),
-    };
-
-    setMessages([...messages, message]);
-    setNewMessage('');
-  };
 
   //open websocket connection
 
-  const handlerConnect = async()=>{
+  const handlerConnect = ()=>{
     setClickBtn(true)
-    //const stompClient = Stom
-    //
+    
+    const sessionData= sessionStorage.getItem('session_data')
+    if(!sessionData) return;
+    const pared = JSON.parse(sessionData)
+    console.log(pared.chatData.sessionId)
+
+    const client = new Client({
+      webSocketFactory: ()=> new SockJs("http://localhost:8080/ws"),
+
+      connectHeaders :{
+        clientSessionId: `${pared.chatData.sessionId}`
+      },
+
+      debug: str => console.log(str),
+
+      reconnectDelay: 5000,
+
+      onConnect:()=>{
+        toast.success("Connected",{position: "top-left"});
+        const pub = stompClient.current;
+        if(pub){
+            pub.subscribe('/user/queue/message', (message)=>{
+            sessionStorage.setItem('msg', message.body)
+            setMessages(prev => [...prev, JSON.parse(message.body)])
+            console.log(message.body)
+          })
+          setClickBtn(false)
+          setConn(true)
+        }
+        
+      },
+
+
+      onStompError(frame) {
+        console.error("Broker Error:", frame.headers)
+        setConn(false)
+        setClickBtn(false)
+      },
+
+      onWebSocketError:(err)=>{
+        console.log("webSocket Error:", err)
+      }
+
+
+    
+    })
+  
+    stompClient.current = client   
+    client.activate();
+      
+    
   }
 
+   
 
+  const handleSendMessage = (e: React.FormEvent) => {
+    e.preventDefault();
 
+    const sessionData= sessionStorage.getItem('session_data')
+    if(!sessionData) return;
+    const pared = JSON.parse(sessionData)
+
+    if (!newMessage.trim()) return;
+
+    const sendMessage: Message = {
+      ids: Math.random().toString(),
+      from: `${pared.chatData.sessionId}`,
+      to: '',
+      content: newMessage,
+      timestamp: new Date(),
+    };
+
+    console.log(sendMessage)
+
+     if(sendMessage && stompClient.current){
+      console.log('resendPrint',sendMessage)
+        stompClient.current.publish({destination: '/app/chat/project', body: JSON.stringify(sendMessage)})
+      }
+
+     setMessages(prev => [...prev, sendMessage]);
+    setNewMessage('');
+
+  };
 
   useEffect(()=>{
         const getAllData= sessionStorage.getItem('session_data')
@@ -71,7 +132,6 @@ export const PaymentPreview: React.FC = () => {
             setInvoice(parsed.files.invoice)
             setData(parsed.files)
         }
-  
   },[])
 
 
@@ -180,28 +240,28 @@ export const PaymentPreview: React.FC = () => {
 
               {/* Messages Area */}
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                {messages.map((msg) => (
+                {Array.isArray(messages) && messages.map(msg => (
                   <div 
-                    key={msg.id} 
-                    className={`flex gap-3 ${msg.sender === 'client' ? 'flex-row-reverse' : ''}`}
+                    key={msg.ids} 
+                    className={`flex gap-3 ${msg.from.includes("USER") ? 'flex-row-reverse' : ''}`}
                   >
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                      msg.sender.includes('client') 
+                      msg.from.includes('USER') 
                         ? 'bg-primary/10 text-primary' 
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                     }`}>
                       <User className="w-4 h-4" />
                     </div>
-                    <div className={`max-w-[75%] ${msg.sender.includes('client') ? 'text-right' : 'text-left'}`}>
+                    <div className={`max-w-[75%] ${msg.from.includes('USER') ? 'text-right' : 'text-left'}`}>
                       <div className={`inline-block p-3 rounded-2xl text-sm ${
-                        msg.sender === 'client'
+                        msg.from.includes('CLIENT')
                           ? 'bg-primary text-white rounded-tr-sm'
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-tl-sm'
                       }`}>
-                        {msg.text}
+                        {msg.content}
                       </div>
                       <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-1 block px-1">
-                        {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        {/* {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} */}
                       </span>
                     </div>
                   </div>
@@ -214,6 +274,7 @@ export const PaymentPreview: React.FC = () => {
                   <input
                     type="text"
                     value={newMessage}
+                    //onKeyDown={(e)=> {e.preventDefault(); if(e.key === 'Enter'){handleSendMessage(e)}}}
                     onChange={(e) => setNewMessage(e.target.value)}
                     placeholder="Type your message..."
                     className="flex-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 dark:text-white"
@@ -221,6 +282,7 @@ export const PaymentPreview: React.FC = () => {
                   <button 
                     type="submit"
                     disabled={!newMessage.trim()}
+                    onClick={handleSendMessage}
                     className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center flex-shrink-0 hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     <Send className="w-4 h-4 ml-0.5" />

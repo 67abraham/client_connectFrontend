@@ -1,76 +1,141 @@
 import { Send, User } from 'lucide-react';
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import SockJS from 'sockjs-client';
+import { Client as Clients } from '@stomp/stompjs';
+import type { Message } from '../types/types';
+import { getUserPri } from '../types/UserPrincipal';
+import toast from 'react-hot-toast';
 
-interface Message {
-  id: string;
-  sender: 'client' | 'freelancer';
-  text: string;
-  timestamp: Date;
+const DEFAULT_MESSAGE: Message= {
+    ids:'',
+  from: '',
+  to: '',
+  content: '',
+  timestamp: Date().toString
 }
-
 export const Chat = () => {
     const [newMessage, setNewMessage] = useState('');
-    const [messages, setMessages] = useState<Message[]>([
-        {
-          id: '1',
-          sender: 'freelancer',
-          text: 'Hi! I have uploaded the final deliverables for your review. Please let me know if everything looks good, or if you have any final commitments before we wrap up.',
-          timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2), // 2 hours ago
-        }
-      ]);
-      const [conn, setConn]= useState(false)
-        const [clickBtn, setClickBtn]=useState(false)
+    const stompClient = useRef<Clients | null>(null)
+    const [messages, setMessages] = useState<Message[]>([]);
+    const [conn, setConn]= useState(false)
+    const [clickBtn, setClickBtn]=useState(false)
 
-    const handlerConnect = async()=>{
-    setClickBtn(true)
-    //const stompClient = Stom
-    //
-  }
+   
+
+
+    const handlerConnect = ()=>{
+        setClickBtn(true)
+        
+        const client = new Clients({
+                webSocketFactory: ()=> new SockJS("http://localhost:8080/ws"),
+                
+                connectHeaders: {
+                   ProjectId : `${sessionStorage.getItem('projectId')}` 
+                },
+
+                debug: str => console.log(str),
+        
+                reconnectDelay: 5000,
+        
+                onConnect:()=>{
+                       toast.success("Connected",{position: "top-left"});
+                       const pub = stompClient.current;
+                       if(pub){
+                         pub.subscribe('/user/queue/message', (message)=>{
+                         sessionStorage.setItem("msg", message.body)
+                         //const msgDatas = JSON.parse(message.body)
+                         setMessages(prev=>[...prev, JSON.parse(message.body)])
+                         console.log(message.body)
+                       })
+                        setClickBtn(false)
+                        setConn(true)
+
+                       }
+               
+                },
+
+                onWebSocketError(frame){
+                    console.log(frame)
+                },
+        
+                onStompError(frame){
+                    console.log("Error:", frame.headers)
+                    setConn(false)
+                    setClickBtn(false)
+                    toast.error("Error Trying to connect")
+                }
+        
+        
+        
+            })
+
+        stompClient.current = client
+        client.activate()
+    }
+
+
+   
 
     const handleSendMessage = (e: React.FormEvent) => {
+        const to = sessionStorage.getItem('msg')
       e.preventDefault();
-      if (!newMessage.trim()) return;
-  
-      const message: Message = {
-        id: Date.now().toString(),
-        sender: 'client',
-        text: newMessage,
-        timestamp: new Date(),
-      };
-  
-      setMessages([...messages, message]);
-      setNewMessage('');
+         if (newMessage.trim() && to !== null){
+            const pared = JSON.parse(to);
+
+            const sendMessage: Message = {
+            ids: Math.random().toString(),
+            from: `USER_`,
+            to: `${pared.from}`,
+            content: newMessage,
+            timestamp: new Date(),
+            };
+     
+     
+          if(sendMessage && stompClient.current){
+            console.log('resend', sendMessage)
+             stompClient.current.publish({destination: '/app/chat/project', body: JSON.stringify(sendMessage)})
+           }
+     
+         setMessages(prev => [...prev, sendMessage]);
+         setNewMessage('');
+         }
+       
     }; 
+
+     useEffect(()=>{
+        handlerConnect()
+    },[])
 
 
   return (
     <div>
         <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col h-[500px]">
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                            {messages.map((msg) => (
+                            {Array.isArray(messages) && messages.map((msg, index) => (
                             <div 
-                                key={msg.id} 
-                                className={`flex gap-3 ${msg.sender === 'client' ? 'flex-row-reverse' : ''}`}
+                                key={index} 
+                                className={`flex gap-3 ${msg.from.includes("CLIENT") ? 'flex-row-reverse' : ''}`}
                             >
                                 <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                                msg.sender.includes('client') 
-                                    ? 'bg-primary/10 text-primary' 
-                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                                }`}>
-                                <User className="w-4 h-4" />
-                                </div>
-                                <div className={`max-w-[75%] ${msg.sender.includes('client') ? 'text-right' : 'text-left'}`}>
-                                <div className={`inline-block p-3 rounded-2xl text-sm ${
-                                    msg.sender === 'client'
-                                    ? 'bg-primary text-white rounded-tr-sm'
-                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-tl-sm'
-                                }`}>
-                                    {msg.text}
-                                </div>
-                                <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-1 block px-1">
-                                    {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                </span>
-                                </div>
+                                                      msg.from.includes('CLIENT') 
+                                                        ? 'bg-primary/10 text-primary' 
+                                                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                                                    }`}>
+                                                      <User className="w-4 h-4" />
+                                 </div>
+                               <div className={`max-w-[75%] ${msg.from.includes('CLIENT') ? 'text-right' : 'text-left'}`}>
+                      <div className={`inline-block p-3 rounded-2xl text-sm ${
+                        msg.from.includes('CLIENT')
+                          ? 'bg-primary text-white rounded-tr-sm'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-tl-sm'
+                      }`}>
+                        {msg.content}
+                      </div>
+                      <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-1 block px-1">
+                        {/* {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} */}
+                      </span>
+                    </div>
+                                
                             </div>
                             ))}
             </div>
@@ -87,6 +152,7 @@ export const Chat = () => {
                     <button 
                         type="submit"
                         disabled={!newMessage.trim()}
+                        onClick={handleSendMessage}
                         className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center flex-shrink-0 hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                         <Send className="w-4 h-4 ml-0.5" />

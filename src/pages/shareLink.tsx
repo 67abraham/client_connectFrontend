@@ -20,7 +20,7 @@ const ShareLink: React.FC = () => {
    const getUser =getUserPri();
    console.log(magicLink)
    try{
-      if(fileAmount !== null){
+      if(fileAmount.trim()){
             const result  = await axios.post(`${baseUrl}/creat_link`, magicLink, {headers:{
             Authorization: "Bearer "+getUser?.token,
             "Content-Type": "application/json"

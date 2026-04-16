@@ -9,6 +9,8 @@ import DeleteConfirmation from '../components/DeleteProject';
 import { Chat } from './chat';
 
 
+
+
 const FileRow = ({ icon: Icon, name, fileId, size, link, deleFile }: any) => (
   <div className="flex items-center justify-between p-4 bg-white border border-gray-100 rounded-lg hover:shadow-sm transition-shadow group">
     <div className="flex items-center gap-4">
@@ -106,6 +108,8 @@ const CreateProjectModal = ({ isOpen, onClose}: { isOpen: boolean; onClose: () =
     
   }
 
+
+
  
 
 
@@ -183,7 +187,6 @@ const ProjectDetails: React.FC = () => {
   const [file, setFile]=useState<Files[]>()
   const [isDeleteCard, setIsDeleteCard]=useState(false)
   const [activeTab, setActiveTab]= useState("file")
-
 
   const navigate = useNavigate()
 
@@ -366,12 +369,17 @@ const ProjectDetails: React.FC = () => {
     
   }
 
+  //handlerMessage 
+
+  
+
 
 
 
 
   useEffect(()=>{
     getSignalProject()
+    //handlerMessage()
     console.log("call again")
   },[changeStatus, clientDele, reload])
 

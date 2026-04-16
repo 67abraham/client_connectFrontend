@@ -107,3 +107,11 @@ export interface Invoice{
   stripe_invoice_id:string
 
 }
+
+export interface Message {
+  ids: string;
+  from: string;
+  to: string;
+  content: string;
+  timestamp: Date;
+}
