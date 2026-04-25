@@ -1,8 +1,20 @@
 import React, { useState } from 'react';
-import { User, CreditCard, Palette, Shield, CheckCircle } from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
 
 const Settings: React.FC = () => {
-  const [activeTab, setActiveTab] = useState('profile');
+  const [loading, setLoading] = useState(false)
+
+  const handlerUser = async ()=>{
+    setLoading(true)
+
+    try{
+      //
+
+    }catch(err){
+      console.log("Err:", err)
+    }
+    //
+  }
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -28,22 +40,22 @@ const Settings: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-2">Full Name</label>
-                <input type="text" defaultValue="Alex Doe" className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary" />
+                <input type="text" placeholder="Alex Doe" className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary" />
               </div>
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-2">Professional Title</label>
-                <input type="text" defaultValue="UX/UI Designer" className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary" />
+                <input type="text" placeholder="UX/UI Designer" className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary" />
               </div>
             </div>
 
             <div>
               <label className="block text-sm font-bold text-gray-700 mb-2">Email Address</label>
-              <input type="email" defaultValue="alex.doe@example.com" className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary" />
+              <input type="email" placeholder="alex.doe@example.com" className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary" />
             </div>
 
             <div>
               <label className="block text-sm font-bold text-gray-700 mb-2">About Me</label>
-              <textarea rows={4} defaultValue="Tell us a bit about yourself..." className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary resize-none"></textarea>
+              <textarea rows={4} placeholder="Tell us a bit about yourself..." className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary resize-none"></textarea>
             </div>
          </div>
          <div className="px-8 py-4 bg-gray-50 text-right">
@@ -99,7 +111,8 @@ const Settings: React.FC = () => {
             </div>
          </div>
          <div className="px-8 py-4 bg-gray-50 text-right">
-            <button className="px-6 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary-hover transition-colors shadow-sm">Update Security</button>
+            <button onClick={handlerUser} 
+            className="px-6 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary-hover transition-colors shadow-sm">{loading? "Updating...": "Update Security"}</button>
          </div>
       </div>
 
