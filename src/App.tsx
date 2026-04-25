@@ -10,6 +10,8 @@ import ShareLink from "./pages/shareLink";
 import { VerifiedUser } from "./pages/VerifiedUser";
 import Settings from "./pages/Setting";
 import { PaymentPreview } from "./pages/PaymentPreview";
+import { PasswordRest } from "./pages/PasswordRest";
+import { CreateNewPassword } from "./pages/CreateNewPassword";
 
 
 function App() {
@@ -22,6 +24,8 @@ function App() {
       <Route path="/login" element={<LoginPage/>}/>
       <Route path="/register" element={<LoginPage/>}/>
       <Route path="/register/verified_account" element={<VerifyAccount/>}/>
+      <Route path="/password_reset" element={<PasswordRest/>}/>
+      <Route path="/password/reset/:id" element={<CreateNewPassword/>}/>
 
       <Route path="/magic_link/:code" element={<VerifiedUser/>}/>
       <Route path="/project/client_preview" element={<PaymentPreview/>}/>

@@ -9,21 +9,19 @@ import {
   User, 
   CheckCircle2,
   Clock,
-  Lock
+  Lock,
+  Download,
+  Check
 } from 'lucide-react';
 import { type Files, type Invoice, type Message } from '../types/types';
 import { Client } from '@stomp/stompjs';
 import SockJs from 'sockjs-client'
 import toast from 'react-hot-toast';
+import axios from 'axios';
+import { Link } from 'react-router-dom';
 
 
-const DEFAULT_MESSAGE: Message= {
-  ids:'',
-  from: '',
-  to: '',
-  content: 'Hi',
-  timestamp: Date().toString
-}
+
 
 export const PaymentPreview: React.FC = () => {
   const [newMessage, setNewMessage] = useState('');
@@ -34,6 +32,9 @@ export const PaymentPreview: React.FC = () => {
   const [data, setData]=useState<Files>()
   const [invoice, setInvoice]=useState<Invoice>()
   const stompClient = useRef<Client | null>(null)
+  const [paymentSuccess, setPaymentSuccess]= useState(false)
+
+  const baseUrl = import.meta.env.VITE_BASE_FILE_URL;
 
 
 
@@ -125,12 +126,72 @@ export const PaymentPreview: React.FC = () => {
 
   };
 
+
+
+  const makePayment= async()=>{
+
+    const payData = {
+      'fileId': data?.fileId,
+      'amount_paid': invoice?.amount
+    }
+
+    try{
+
+      
+      if(payData){
+        const result  = await axios.post(`${baseUrl}/payment/create_payment`, payData)
+        if(result.data.sessionLink){
+          console.log(result.data)
+          window.location.href=`${result.data.sessionLink}`
+          toast.success(`payment is ready`)
+        }else{
+
+          toast.error(`Server Error: Please Try again`, {position:"top-left"})
+        }
+
+        
+      }
+
+    }catch(err){
+      console.log("error:", err)
+    }
+
+  }
+
+  const getUpdateInvoice = async(id:number)=>{
+    console.log(id)
+
+     try{
+        const result  = await axios.get(`${baseUrl}/invoice/get_invoice?id=${id}`)
+        if(result.data){
+          setInvoice(result.data)
+          console.log(result.data)
+        }
+
+        if(result.data.status === 'PAID'){
+          setPaymentSuccess(true)
+        }else{
+
+          setPaymentSuccess(false)
+        }
+
+
+
+      
+
+    }catch(err){
+      console.log("error:", err)
+    }
+
+  }
+
   useEffect(()=>{
         const getAllData= sessionStorage.getItem('session_data')
         if(getAllData){
             const parsed = JSON.parse(getAllData)
             setInvoice(parsed.files.invoice)
             setData(parsed.files)
+            getUpdateInvoice(parsed.files.invoice.invoiceId)
         }
   },[])
 
@@ -189,10 +250,13 @@ export const PaymentPreview: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                  <button className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors w-full sm:w-auto justify-center">
+                  {paymentSuccess ? <Link to={`${data?.upload_link}`}><button className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors w-full sm:w-auto justify-center">
+                    <Download className="w-4 h-4" />
+                    Download
+                  </button></Link>: <button className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors w-full sm:w-auto justify-center">
                     <Lock className="w-4 h-4" />
                     Download
-                  </button>
+                  </button>}
                 </div>
               </div>
 
@@ -206,10 +270,13 @@ export const PaymentPreview: React.FC = () => {
                       <span className="text-sm text-slate-500 dark:text-slate-400">USD</span>
                     </div>
                   </div>
-                  <button className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3.5 bg-primary hover:bg-primary-hover text-white font-medium rounded-xl shadow-sm shadow-primary/25 transition-all hover:shadow-md hover:-translate-y-0.5">
+                  {paymentSuccess ? <button className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg  transition-colors w-full sm:w-auto justify-center">
+                    <Check className="w-4 h-4" />
+                    Payment Successful
+                  </button>:<button onClick={makePayment} className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3.5 bg-primary hover:bg-primary-hover text-white font-medium rounded-xl shadow-sm shadow-primary/25 transition-all hover:shadow-md hover:-translate-y-0.5">
                     <CreditCard className="w-5 h-5" />
                     Checkout Payment
-                  </button>
+                  </button>}
                 </div>
                 <div className="mt-4 flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
                   <Clock className="w-4 h-4" />
@@ -227,6 +294,7 @@ export const PaymentPreview: React.FC = () => {
             className="lg:col-span-1"
           >
             <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col h-[600px]">
+              
               {/* Chat Header */}
               <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
@@ -261,7 +329,7 @@ export const PaymentPreview: React.FC = () => {
                         {msg.content}
                       </div>
                       <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-1 block px-1">
-                        {/* {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} */}
+                        {/* {Date() timestamp([], { hour: '2-digit', minute: '2-digit' })} */}
                       </span>
                     </div>
                   </div>

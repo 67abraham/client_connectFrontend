@@ -3,16 +3,9 @@ import React, { useEffect, useRef, useState } from 'react'
 import SockJS from 'sockjs-client';
 import { Client as Clients } from '@stomp/stompjs';
 import type { Message } from '../types/types';
-import { getUserPri } from '../types/UserPrincipal';
 import toast from 'react-hot-toast';
 
-const DEFAULT_MESSAGE: Message= {
-    ids:'',
-  from: '',
-  to: '',
-  content: '',
-  timestamp: Date().toString
-}
+
 export const Chat = () => {
     const [newMessage, setNewMessage] = useState('');
     const stompClient = useRef<Clients | null>(null)
@@ -21,7 +14,6 @@ export const Chat = () => {
     const [clickBtn, setClickBtn]=useState(false)
 
    
-
 
     const handlerConnect = ()=>{
         setClickBtn(true)
@@ -38,12 +30,10 @@ export const Chat = () => {
                 reconnectDelay: 5000,
         
                 onConnect:()=>{
-                       toast.success("Connected",{position: "top-left"});
                        const pub = stompClient.current;
                        if(pub){
                          pub.subscribe('/user/queue/message', (message)=>{
                          sessionStorage.setItem("msg", message.body)
-                         //const msgDatas = JSON.parse(message.body)
                          setMessages(prev=>[...prev, JSON.parse(message.body)])
                          console.log(message.body)
                        })
@@ -73,9 +63,6 @@ export const Chat = () => {
         client.activate()
     }
 
-
-   
-
     const handleSendMessage = (e: React.FormEvent) => {
         const to = sessionStorage.getItem('msg')
       e.preventDefault();
@@ -89,7 +76,6 @@ export const Chat = () => {
             content: newMessage,
             timestamp: new Date(),
             };
-     
      
           if(sendMessage && stompClient.current){
             console.log('resend', sendMessage)

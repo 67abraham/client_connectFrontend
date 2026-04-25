@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { RegisterData } from '../types/types';
 import axios from 'axios';
@@ -145,6 +145,9 @@ const LoginPage: React.FC = () => {
     setIsClick(true)
   }
 
+  
+
+
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
       <div className="bg-white w-full max-w-md rounded-2xl shadow-xl p-8 md:p-10 overflow-hidden">
@@ -232,7 +235,7 @@ const LoginPage: React.FC = () => {
           <div>
             <div className="flex justify-between items-center mb-1.5">
                <label className="block text-sm font-medium text-gray-600">Password</label>
-               {isLogin && <a href="#" className="text-sm font-medium text-blue-600 hover:text-blue-700">Forgot password?</a>}
+               {isLogin && <Link to="/password_reset" className="text-sm font-medium text-blue-600 hover:text-blue-700">Forgot password?</Link>}
             </div>
             <input 
               type="password" 
