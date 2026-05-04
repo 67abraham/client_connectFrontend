@@ -86,6 +86,7 @@ const LoginPage: React.FC = () => {
         
         if(location.pathname === "/login"){
           try{
+            console.log(user)
             const result = await axios.post(`${basedUrl}/login`, user);
             if(result.data){
               sessionStorage.setItem('user', JSON.stringify(result.data))
@@ -112,6 +113,7 @@ const LoginPage: React.FC = () => {
 
           try{
             sessionStorage.setItem('user', JSON.stringify(register));
+            console.log(register)
             const result = await axios.post(`${basedUrl}/register`, register);
             console.log("axios it reach here")
             if(result.data){

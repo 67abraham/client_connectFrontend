@@ -1,9 +1,9 @@
 import { Lock } from 'lucide-react'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { type UserInvite } from '../types/types'
-import axios, { AxiosError } from 'axios'
 import toast from 'react-hot-toast'
+import axios from 'axios'
 
 export const VerifiedUser = () => {
     const {code} = useParams()
