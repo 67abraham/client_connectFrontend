@@ -90,7 +90,7 @@ const VerifyAccount: React.FC = () => {
       setResendClick(false)
       console.log("Error: ", err)
 
-      toast.success("Account Already Verified" , {
+      toast.error("Account Already Verified" , {
                         position: "top-left"
                       });
         setResendClick(false)
