@@ -6,7 +6,8 @@ import axios, { AxiosError } from 'axios';
 import { getUserPri } from '../types/UserPrincipal';
 import toast from 'react-hot-toast';
 import DeleteConfirmation from '../components/DeleteProject';
-import { Chat } from './chat';
+import { Chat } from './Chat';
+
 
 
 

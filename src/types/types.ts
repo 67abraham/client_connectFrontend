@@ -115,3 +115,12 @@ export interface Message {
   content: string;
   timestamp: Date;
 }
+
+
+export interface User{
+  email:string | null,
+  title:string,
+  oldPassword:string,
+  newPassword:string
+  aboutYou:string
+}

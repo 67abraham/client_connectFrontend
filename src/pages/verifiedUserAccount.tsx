@@ -11,7 +11,7 @@ const DEFAULT_REGISTER:  RegisterData={
   password: "",
   confirmPassword: "",
 }
-//970049
+
 const VerifyAccount: React.FC = () => {
   const navigate = useNavigate();
   const [code, setCode] = useState('');
@@ -77,22 +77,23 @@ const VerifyAccount: React.FC = () => {
           toast.success("Code Send" , {
                         position: "top-left"
                       })
-        }
-        
+          setResendClick(false)
+        } 
       }else{
         toast.error("System Error, Try Again" , {
                         position: "top-left"
-                      })
-
+                      });
+       setResendClick(false)
       }
 
     }catch(err){
       setResendClick(false)
       console.log("Error: ", err)
 
-      toast.error("Account Already Verified" , {
+      toast.success("Account Already Verified" , {
                         position: "top-left"
-                      })
+                      });
+        setResendClick(false)
     }
   }
 
@@ -142,7 +143,7 @@ const VerifyAccount: React.FC = () => {
 
         <div className="mt-8 text-center text-sm text-gray-500">
           <p>Didn't receive the code?</p>
-          <button onClick={handleResendCode} className="font-semibold text-blue-600 hover:text-blue-700 mt-1 transition-colors">{resendClick? "Please wait...":"Resend Code"}</button>
+          <button disabled={resendClick} onClick={handleResendCode} className="font-semibold text-blue-600 hover:text-blue-700 mt-1 transition-colors">{resendClick? "Please wait...":"Resend Code"}</button>
         </div>
         
         <div className="mt-6 text-center">

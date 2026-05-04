@@ -1,20 +1,56 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle } from 'lucide-react';
+import type { User, UserPrincipal } from '../types/types';
+import { getUserPri } from '../types/UserPrincipal';
+import axios from 'axios';
+import toast from 'react-hot-toast';
+
+const DEFAULT_USER: User={
+  email:'',
+  title:'',
+  oldPassword:'',
+  newPassword:'',
+  aboutYou:''
+
+}
+
 
 const Settings: React.FC = () => {
   const [loading, setLoading] = useState(false)
+  const [user, setUser] = useState<User>(DEFAULT_USER)
+  const[name_email, setName_Email]= useState<UserPrincipal>()
+  const baseUrl = import.meta.env.VITE_BASE_UPDATE_URL
+
 
   const handlerUser = async ()=>{
     setLoading(true)
 
     try{
-      //
+
+      const result = await axios.post(`${baseUrl}/edit_user`, user, {
+        headers: { 
+          Authorization:"Bearer "+name_email?.token, 
+          "Content-Type":"application/json" 
+        }})
+      
+        if(result.data){
+          setUser(result.data)
+          toast.success("Update Save", {position:"top-left"})
+        }
 
     }catch(err){
       console.log("Err:", err)
     }
     //
   }
+
+  useEffect(()=>{
+
+    const data = getUserPri()
+    setName_Email(data)
+   
+
+  },[])
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -40,22 +76,27 @@ const Settings: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-2">Full Name</label>
-                <input type="text" placeholder="Alex Doe" className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary" />
+                <input type="text" value={name_email?.name} 
+                placeholder="Alex Doe" disabled={true} className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary" />
               </div>
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-2">Professional Title</label>
-                <input type="text" placeholder="UX/UI Designer" className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary" />
+                <input type="text" value={user.title || "Developer"} onChange={(e)=> setUser({...user, title:e.target.value})}
+                 placeholder="UX/UI Designer" className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary" />
               </div>
             </div>
 
             <div>
               <label className="block text-sm font-bold text-gray-700 mb-2">Email Address</label>
-              <input type="email" placeholder="alex.doe@example.com" className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary" />
+              <input type="email" disabled={true} value={name_email?.email} onChange={(e)=> setUser({...user, email:e.target.value})}
+              placeholder="alex.doe@example.com" className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary" />
             </div>
 
             <div>
               <label className="block text-sm font-bold text-gray-700 mb-2">About Me</label>
-              <textarea rows={4} placeholder="Tell us a bit about yourself..." className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary resize-none"></textarea>
+              <textarea rows={4} 
+              value={user.aboutYou} onChange={(e)=> setUser({...user, aboutYou:e.target.value})}
+              placeholder="Tell us a bit about yourself..." className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary resize-none"></textarea>
             </div>
          </div>
          <div className="px-8 py-4 bg-gray-50 text-right">
@@ -93,11 +134,13 @@ const Settings: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                <div>
                   <label className="block text-sm font-bold text-gray-700 mb-2">Current Password</label>
-                  <input type="password" defaultValue="........" className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary" />
+                  <input type="password" value={user.oldPassword} onChange={(e)=> setUser({...user, oldPassword:e.target.value})}
+                  placeholder="........" className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary" />
                </div>
                <div>
                   <label className="block text-sm font-bold text-gray-700 mb-2">New Password</label>
-                  <input type="password" placeholder="Enter new password" className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary" />
+                  <input type="password" value={user.newPassword} onChange={(e)=> setUser({...user, newPassword:e.target.value})}
+                  placeholder="Enter new password" className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary" />
                </div>
             </div>
             <div className="flex items-center justify-between pt-4">
