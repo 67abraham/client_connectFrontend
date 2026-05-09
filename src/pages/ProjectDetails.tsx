@@ -187,7 +187,7 @@ const ProjectDetails: React.FC = () => {
   const [loadingPer, setLoadingPer]=useState<number>(0)
   const [file, setFile]=useState<Files[]>()
   const [isDeleteCard, setIsDeleteCard]=useState(false)
-  const [activeTab, setActiveTab]= useState("message")
+  const [activeTab, setActiveTab]= useState("file")
 
   const navigate = useNavigate()
 
