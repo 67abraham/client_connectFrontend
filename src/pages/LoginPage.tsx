@@ -117,6 +117,7 @@ const LoginPage: React.FC = () => {
             if(result.statusText === "CREATED" || result.status === 201){
               // navigate("/register/verified_account")
               navigate("/login")
+              setIsClick(false)
               // toast.success("Verify Account", {
               //   position: "top-left"
               // })
