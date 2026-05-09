@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { RegisterData } from '../types/types';
-import axios, { Axios } from 'axios';
+import axios from 'axios';
 import toast from 'react-hot-toast';
 
 
@@ -146,8 +146,6 @@ const LoginPage: React.FC = () => {
     console.log("click is working")
     setIsClick(true)
   }
-
-
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
