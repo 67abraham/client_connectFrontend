@@ -46,15 +46,15 @@ const Settings: React.FC = () => {
     //
   }
 
-  const handlerFewUserData= async()=>{
+  const handlerFewUserData= async(token)=>{
     try{
       const result = await axios.get(`${baseUrl}/user_small_data`, {headers:{
-        Authorization:"Bearer "+getUserPri()?.token, 
-        "Content-Type":"application/json" 
+        Authorization:"Bearer "+token, 
+        "Content-Type":"application/json"
       }})
 
       if(result.data){
-        setUser({...user, title:result.data.title, aboutYou:result.data.aboutYou})
+        setUser(result.data)
       }
 
     }catch(err){
@@ -68,7 +68,7 @@ const Settings: React.FC = () => {
     const data = getUserPri()
     setName_Email(data)
 
-    handlerFewUserData()
+    handlerFewUserData(data?.token)
    
 
   },[])
