@@ -3,13 +3,13 @@ import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, 
   Folder, 
-  FileText, 
   Settings, 
   HelpCircle, 
   LogOut, 
   Bell, 
-  ChevronDown 
 } from 'lucide-react';
+import axios from 'axios';
+import { getUserPri } from '../types/UserPrincipal';
 
 const SidebarItem = ({ to, icon: Icon, label }: { to: string; icon: any; label: string }) => (
   <NavLink
@@ -30,7 +30,8 @@ const SidebarItem = ({ to, icon: Icon, label }: { to: string; icon: any; label: 
 
 const DashboardLayout: React.FC = () => {
   const navigate = useNavigate();
-  const [user, setUser]=useState({token:'', email:'', name:'', role:''});
+  const [user, setUser]=useState({token:'', email:'', name:'', role:'', title: ''});
+  const baseUrl = import.meta.env.VITE_BASE_UPDATE_URL
 
   function handlerlogout ()
 {
@@ -38,6 +39,24 @@ const DashboardLayout: React.FC = () => {
   sessionStorage.removeItem('projectId')
   navigate("/")
 }
+
+
+const handlerFewUserData= async()=>{
+    try{
+      const result = await axios.get(`${baseUrl}/user_small_data`, {headers:{
+        Authorization:"Bearer "+getUserPri()?.token, 
+        "Content-Type":"application/json" 
+      }})
+
+      if(result.data){
+         setUser({...user, title: result.data.title})
+      }
+
+    }catch(err){
+      console.log(err)
+    }
+
+  }
   useEffect(()=>{
     try{
       const getToken = sessionStorage.getItem("user")
@@ -55,6 +74,8 @@ const DashboardLayout: React.FC = () => {
       navigate("/login")
 
     }
+
+    handlerFewUserData()
     
   },[])
 
@@ -74,7 +95,7 @@ const DashboardLayout: React.FC = () => {
              <img src="https://picsum.photos/40/40?random=1" alt="User" className="w-10 h-10 rounded-full object-cover" />
              <div className="overflow-hidden">
                 <p className="text-sm font-semibold truncate">{user?.name}</p>
-                <p className="text-xs text-gray-400 truncate">Freelance Designer</p>
+                <p className="text-xs text-gray-400 truncate">{user?.title || "Freelance Designer"}</p>
              </div>
           </div>
         </div>
@@ -82,7 +103,6 @@ const DashboardLayout: React.FC = () => {
         <nav className="flex-1 px-4">
           <SidebarItem to="/app/dashboard" icon={LayoutDashboard} label="Dashboard" />
           <SidebarItem to="/app/projects" icon={Folder} label="Projects" />
-          <SidebarItem to="/app/invoices/new" icon={FileText} label="Invoices" />
         </nav>
 
         <div className="px-4 py-6 border-t border-gray-800">
@@ -117,9 +137,8 @@ const DashboardLayout: React.FC = () => {
                <img src="https://picsum.photos/40/40?random=1" alt="Profile" className="w-8 h-8 rounded-full" />
                <div className="hidden md:block text-right">
                  <p className="text-sm font-semibold text-gray-700 leading-none">{user.name}</p>
-                 <p className="text-xs text-gray-500 leading-none mt-1">Freelancer</p>
+                 <p className="text-xs text-gray-500 leading-none mt-1">{user.title || "Freelancer"}</p>
                </div>
-               <ChevronDown size={16} className="text-gray-400" />
              </div>
            </div>
         </header>

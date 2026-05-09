@@ -36,18 +36,39 @@ const Settings: React.FC = () => {
         if(result.data){
           setUser(result.data)
           toast.success("Update Save", {position:"top-left"})
+          setLoading(false)
         }
 
     }catch(err){
       console.log("Err:", err)
+      setLoading(false)
     }
     //
+  }
+
+  const handlerFewUserData= async()=>{
+    try{
+      const result = await axios.get(`${baseUrl}/user_small_data`, {headers:{
+        Authorization:"Bearer "+name_email?.token, 
+        "Content-Type":"application/json" 
+      }})
+
+      if(result.data){
+        setUser(result.data)
+      }
+
+    }catch(err){
+      console.log(err)
+    }
+
   }
 
   useEffect(()=>{
 
     const data = getUserPri()
     setName_Email(data)
+
+    handlerFewUserData()
    
 
   },[])
@@ -99,9 +120,9 @@ const Settings: React.FC = () => {
               placeholder="Tell us a bit about yourself..." className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary resize-none"></textarea>
             </div>
          </div>
-         <div className="px-8 py-4 bg-gray-50 text-right">
+         {/* <div className="px-8 py-4 bg-gray-50 text-right">
             <button className="px-6 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary-hover transition-colors shadow-sm">Save Changes</button>
-         </div>
+         </div> */}
       </div>
 
       {/* Payments Section */}
@@ -155,7 +176,7 @@ const Settings: React.FC = () => {
          </div>
          <div className="px-8 py-4 bg-gray-50 text-right">
             <button onClick={handlerUser} 
-            className="px-6 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary-hover transition-colors shadow-sm">{loading? "Updating...": "Update Security"}</button>
+            className="px-6 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary-hover transition-colors shadow-sm">{loading? "Updating...": "Update Setting"}</button>
          </div>
       </div>
 
