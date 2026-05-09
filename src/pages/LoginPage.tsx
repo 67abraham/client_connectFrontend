@@ -116,12 +116,12 @@ const LoginPage: React.FC = () => {
             console.log(register)
             const result = await axios.post(`${basedUrl}/register`, register);
             console.log("axios it reach here")
-            if(result.data){
+            if(result.status === 201){
               // navigate("/register/verified_account")
               navigate("/login")
-              toast.success("Verify Account", {
-                position: "top-left"
-              })
+              // toast.success("Verify Account", {
+              //   position: "top-left"
+              // })
             
             }else{
               setIsClick(false)
