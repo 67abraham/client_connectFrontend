@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { RegisterData } from '../types/types';
-import axios from 'axios';
+import axios, { Axios } from 'axios';
 import toast from 'react-hot-toast';
 
 
@@ -113,10 +113,8 @@ const LoginPage: React.FC = () => {
 
           try{
             sessionStorage.setItem('user', JSON.stringify(register));
-            console.log(register)
             const result = await axios.post(`${basedUrl}/register`, register);
-            console.log("axios it reach here")
-            if(result.status === 201){
+            if(result.statusText === "CREATED" || result.status === 201){
               // navigate("/register/verified_account")
               navigate("/login")
               // toast.success("Verify Account", {
@@ -148,7 +146,6 @@ const LoginPage: React.FC = () => {
     setIsClick(true)
   }
 
-  
 
 
   return (
