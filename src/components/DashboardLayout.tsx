@@ -30,8 +30,9 @@ const SidebarItem = ({ to, icon: Icon, label }: { to: string; icon: any; label: 
 
 const DashboardLayout: React.FC = () => {
   const navigate = useNavigate();
-  const [user, setUser]=useState({token:'', email:'', name:'', role:'', title: ''});
+  const [user, setUser]=useState({token:'', email:'', name:'', role:''});
   const baseUrl = import.meta.env.VITE_BASE_UPDATE_URL
+  const [ title, setTitle]= useState("")
 
   function handlerlogout ()
 {
@@ -49,7 +50,7 @@ const handlerFewUserData= async()=>{
       }})
 
       if(result.data){
-         setUser({...user, title: result.data.title})
+         setTitle(result.data.title)
       }
 
     }catch(err){
@@ -95,7 +96,7 @@ const handlerFewUserData= async()=>{
              <img src="https://picsum.photos/40/40?random=1" alt="User" className="w-10 h-10 rounded-full object-cover" />
              <div className="overflow-hidden">
                 <p className="text-sm font-semibold truncate">{user?.name}</p>
-                <p className="text-xs text-gray-400 truncate">{user?.title || " Developer"}</p>
+                <p className="text-xs text-gray-400 truncate">{title || " Developer"}</p>
              </div>
           </div>
         </div>
@@ -137,7 +138,7 @@ const handlerFewUserData= async()=>{
                <img src="https://picsum.photos/40/40?random=1" alt="Profile" className="w-8 h-8 rounded-full" />
                <div className="hidden md:block text-right">
                  <p className="text-sm font-semibold text-gray-700 leading-none">{user.name}</p>
-                 <p className="text-xs text-gray-500 leading-none mt-1">{user.title || "Developer"}</p>
+                 <p className="text-xs text-gray-500 leading-none mt-1">{title || "Developer"}</p>
                </div>
              </div>
            </div>
