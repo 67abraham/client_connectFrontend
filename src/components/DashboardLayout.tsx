@@ -131,7 +131,7 @@ const handlerFewUserData= async()=>{
            </div>
            <div className="flex items-center gap-4">
             
-             <div onClick={()=> navigate("app/user/setting")} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition-colors">
+             <div onClick={()=> navigate("/app/user/setting")} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition-colors">
                <img src="https://picsum.photos/40/40?random=1" alt="Profile" className="w-8 h-8 rounded-full" />
                <div className="hidden md:block text-right">
                  <p className="text-sm font-semibold text-gray-700 leading-none">{user.name}</p>
