@@ -5,8 +5,7 @@ import {
   Folder, 
   Settings, 
   HelpCircle, 
-  LogOut, 
-  Bell, 
+  LogOut,
 } from 'lucide-react';
 import axios from 'axios';
 import { getUserPri } from '../types/UserPrincipal';
