@@ -130,11 +130,8 @@ const handlerFewUserData= async()=>{
              {/* Breadcrumbs placeholder or page title logic could go here */}
            </div>
            <div className="flex items-center gap-4">
-             <button className="p-2 text-gray-500 hover:bg-gray-50 rounded-full relative">
-               <Bell size={20} />
-               <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
-             </button>
-             <div className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition-colors">
+            
+             <div onClick={()=> navigate("app/user/setting")} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded-lg transition-colors">
                <img src="https://picsum.photos/40/40?random=1" alt="Profile" className="w-8 h-8 rounded-full" />
                <div className="hidden md:block text-right">
                  <p className="text-sm font-semibold text-gray-700 leading-none">{user.name}</p>

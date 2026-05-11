@@ -42,6 +42,7 @@ const Settings: React.FC = () => {
     }catch(err){
       console.log("Err:", err)
       setLoading(false)
+      toast.error("Update Fail, Try Again", {position:"top-left"})
     }
     //
   }
@@ -81,16 +82,15 @@ const Settings: React.FC = () => {
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-8">
          <div className="p-6 border-b border-gray-100">
            <h2 className="text-lg font-bold text-gray-900">Your Profile</h2>
-           <p className="text-sm text-gray-500">Update your photo and personal details.</p>
+           <p className="text-sm text-gray-500">Update your personal information.</p>
          </div>
          <div className="p-8 space-y-6">
             <div className="flex items-center gap-6">
               <div className="w-20 h-20 rounded-full bg-dark-sidebar flex items-center justify-center">
-                 <img src="https://picsum.photos/80/80?random=1" alt="Profile" className="w-full h-full rounded-full object-cover" />
+                 <img src="https://picsum.photos/40/40?random=1" alt="Profile" className="w-full h-full rounded-full object-cover" />
               </div>
               <div className="flex gap-3">
-                <button className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">Change</button>
-                <button className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-red-500 hover:bg-red-50 transition-colors">Remove</button>
+                <button className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">Profile Detail</button>
               </div>
             </div>
 

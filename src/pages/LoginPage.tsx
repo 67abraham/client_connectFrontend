@@ -284,21 +284,6 @@ const LoginPage: React.FC = () => {
             {isLogin ? isClick ? 'Please Wait...':'Login' : isClick ? 'Please Wait...':'Create Account'}
           </motion.button>
         </form>
-
-        <div className="my-8 flex items-center">
-           <div className="flex-grow border-t border-gray-200"></div>
-           <span className="px-4 text-sm text-gray-400">OR</span>
-           <div className="flex-grow border-t border-gray-200"></div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
-           <button className="flex items-center justify-center py-2.5 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors font-medium text-gray-700">
-             Google
-           </button>
-           <button className="flex items-center justify-center py-2.5 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors font-medium text-gray-700">
-             LinkedIn
-           </button>
-        </div>
       </div>
     </div>
   );
