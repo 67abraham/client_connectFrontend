@@ -159,25 +159,17 @@ export const PaymentPreview: React.FC = () => {
   }
 
   const getUpdateInvoice = async(id:number)=>{
-    console.log(id)
 
      try{
         const result  = await axios.get(`${baseUrl}/invoice/get_invoice?id=${id}`)
-        if(result.data){
-          setInvoice(result.data)
-          console.log(result.data)
-        }
-
         if(result.data.status === 'PAID'){
+          setInvoice(result.data)
           setPaymentSuccess(true)
+          toast.success("Payment Successful", {position:"top-left"})
         }else{
 
           setPaymentSuccess(false)
         }
-
-
-
-      
 
     }catch(err){
       console.log("error:", err)

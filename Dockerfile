@@ -1,4 +1,4 @@
-FROM node:24-alpine3.22 as build
+FROM node:24-alpine3.22 AS build
 WORKDIR /client_connect_frontend
 COPY package*.json .
 RUN npm install
